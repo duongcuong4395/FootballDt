@@ -8,9 +8,17 @@
 import Foundation
 
 class AppUtility {
-    static let envDict = Bundle.main.infoDictionary?["LSEnvironment"] as! Dictionary<String, String>
-    static let FootballDtBaseURL = envDict["BaseURL_FootballDt"]! as String
-    static let AuthTK = envDict["AuthTK"]! as String
+    // Values come from Config/App.xcconfig, which includes the central
+    // personal projects/Config/Secrets.xcconfig; Info.plist holds only $(VAR) references.
+    static let envDict = Bundle.main.infoDictionary?["LSEnvironment"] as? [String: String] ?? [:]
+    static let FootballDtBaseURL = envDict["BaseURL_FootballDt"] ?? "https://api.football-data.org/v4"
+    static let AuthTK: String = {
+        guard let token = envDict["AuthTK"], !token.isEmpty, !token.hasPrefix("$(") else {
+            assertionFailure("FOOTBALLDT_FOOTBALL_DATA_TOKEN is missing: create personal projects/Config/Secrets.xcconfig")
+            return ""
+        }
+        return token
+    }()
 }
 
 import SwiftUI

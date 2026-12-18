@@ -60,3 +60,10 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Added 2026-12-17 (repo hygiene)
+.DS_Store
+DerivedData/
+
+# Keys: central file + optional local override
+Config/Secrets.local.xcconfig

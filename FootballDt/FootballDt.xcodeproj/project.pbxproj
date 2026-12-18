@@ -12,7 +12,6 @@
 		FAEFAD1F2EFB929D00D38AEC /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD1E2EFB929D00D38AEC /* SDWebImageSwiftUI */; };
 		FAEFAD222EFB92AB00D38AEC /* SDWebImageSVGCoder in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD212EFB92AB00D38AEC /* SDWebImageSVGCoder */; };
 		FAEFAD252EFB92C000D38AEC /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD242EFB92C000D38AEC /* Kingfisher */; };
-		FAEFAD282EFB930000D38AEC /* CoreDataKit in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD272EFB930000D38AEC /* CoreDataKit */; };
 		FAEFAD2A2EFB930000D38AEC /* GlassEffect in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD292EFB930000D38AEC /* GlassEffect */; };
 		FAEFAD2C2EFB930000D38AEC /* MarkdownTypingKit in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD2B2EFB930000D38AEC /* MarkdownTypingKit */; };
 		FAEFAD2E2EFB930000D38AEC /* NavigationRouter in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD2D2EFB930000D38AEC /* NavigationRouter */; };
@@ -20,6 +19,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		D000661DADFEC2E7D3D424A2 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = App.xcconfig; path = Config/App.xcconfig; sourceTree = "<group>"; };
 		FAEFAC7D2EFB91F600D38AEC /* FootballDt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FootballDt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -53,7 +53,6 @@
 				FAEFAD2E2EFB930000D38AEC /* NavigationRouter in Frameworks */,
 				FAEFAD302EFB930000D38AEC /* Networking in Frameworks */,
 				FAEFAD1F2EFB929D00D38AEC /* SDWebImageSwiftUI in Frameworks */,
-				FAEFAD282EFB930000D38AEC /* CoreDataKit in Frameworks */,
 				FAC8C2752F0E0EA800AC5F7D /* StateManagementKit in Frameworks */,
 				FAEFAD2C2EFB930000D38AEC /* MarkdownTypingKit in Frameworks */,
 				FAEFAD2A2EFB930000D38AEC /* GlassEffect in Frameworks */,
@@ -68,6 +67,7 @@
 		FAEFAC742EFB91F600D38AEC = {
 			isa = PBXGroup;
 			children = (
+				D000661DADFEC2E7D3D424A2 /* App.xcconfig */,
 				FAEFAC7F2EFB91F600D38AEC /* FootballDt */,
 				FAEFAC7E2EFB91F600D38AEC /* Products */,
 			);
@@ -104,7 +104,6 @@
 				FAEFAD1E2EFB929D00D38AEC /* SDWebImageSwiftUI */,
 				FAEFAD212EFB92AB00D38AEC /* SDWebImageSVGCoder */,
 				FAEFAD242EFB92C000D38AEC /* Kingfisher */,
-				FAEFAD272EFB930000D38AEC /* CoreDataKit */,
 				FAEFAD292EFB930000D38AEC /* GlassEffect */,
 				FAEFAD2B2EFB930000D38AEC /* MarkdownTypingKit */,
 				FAEFAD2D2EFB930000D38AEC /* NavigationRouter */,
@@ -179,6 +178,7 @@
 /* Begin XCBuildConfiguration section */
 		FAEFAC8A2EFB91F800D38AEC /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D000661DADFEC2E7D3D424A2 /* App.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -240,6 +240,7 @@
 		};
 		FAEFAC8B2EFB91F800D38AEC /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D000661DADFEC2E7D3D424A2 /* App.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -456,11 +457,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = FAEFAD232EFB92C000D38AEC /* XCRemoteSwiftPackageReference "Kingfisher" */;
 			productName = Kingfisher;
-		};
-		FAEFAD272EFB930000D38AEC /* CoreDataKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = FAEFAD262EFB930000D38AEC /* XCRemoteSwiftPackageReference "MyPackage" */;
-			productName = CoreDataKit;
 		};
 		FAEFAD292EFB930000D38AEC /* GlassEffect */ = {
 			isa = XCSwiftPackageProductDependency;
