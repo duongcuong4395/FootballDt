@@ -12,10 +12,10 @@ protocol MatchAIAnalysis: AnyObject {
     var aiCoordinator: AIAnalysisCoordinator { get }
     // State management
     var showAnalysisView: Bool { get set }
-    var selectedMatchForAnalysis: Match?  { get set }
-    var matchesByHeadToHead: MatchesByHeadToHead?  { get set }
-    var isLoadingEncounters: Bool  { get set }
-    var showAIConfigSheet: Bool  { get set }
+    var selectedMatchForAnalysis: Match? { get set }
+    var matchesByHeadToHead: MatchesByHeadToHead? { get set }
+    var isLoadingEncounters: Bool { get set }
+    var showAIConfigSheet: Bool { get set }
 }
 
 extension MatchAIAnalysis {
@@ -68,7 +68,6 @@ extension MatchAIAnalysis {
             } catch {
                 print("Error loading matches By Head To Head: \(error)")
                 
-                // Continue with analysis even without encounters
                 matchesByHeadToHead = nil
                 isLoadingEncounters = false
                 showAnalysisView = true

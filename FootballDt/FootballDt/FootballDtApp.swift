@@ -19,7 +19,7 @@ struct FootballDtApp: App {
     var body: some Scene {
         WindowGroup {
             FootballDtView()
-            //GlassShapesDemo()
+            // GlassShapesDemo()
             // EnhancedDarkModeExamples()
         }
     }
