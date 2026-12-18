@@ -1,0 +1,10 @@
+// FootballDt: project-level base configuration for Debug and Release.
+// This file is tracked and holds NO secrets. Values come from:
+//   1. the central key file for all of Henry's apps (outside every repo):
+#include? "../../../../../Config/Secrets.xcconfig"
+//   2. an optional, untracked per-clone override (same variable names):
+#include? "Secrets.local.xcconfig"
+// Variables this app needs from the central file:
+//   FOOTBALLDT_FOOTBALL_DATA_TOKEN
+
+FOOTBALL_DATA_TOKEN = $(FOOTBALLDT_FOOTBALL_DATA_TOKEN)

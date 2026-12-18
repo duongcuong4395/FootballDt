@@ -19,6 +19,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		D000661DADFEC2E7D3D424A2 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = App.xcconfig; path = Config/App.xcconfig; sourceTree = "<group>"; };
 		FAEFAC7D2EFB91F600D38AEC /* FootballDt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FootballDt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -66,6 +67,7 @@
 		FAEFAC742EFB91F600D38AEC = {
 			isa = PBXGroup;
 			children = (
+				D000661DADFEC2E7D3D424A2 /* App.xcconfig */,
 				FAEFAC7F2EFB91F600D38AEC /* FootballDt */,
 				FAEFAC7E2EFB91F600D38AEC /* Products */,
 			);
@@ -176,6 +178,7 @@
 /* Begin XCBuildConfiguration section */
 		FAEFAC8A2EFB91F800D38AEC /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D000661DADFEC2E7D3D424A2 /* App.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -237,6 +240,7 @@
 		};
 		FAEFAC8B2EFB91F800D38AEC /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D000661DADFEC2E7D3D424A2 /* App.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
