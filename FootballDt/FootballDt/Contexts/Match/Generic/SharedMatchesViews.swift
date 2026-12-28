@@ -311,10 +311,21 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
     @State private var showModels: [Bool] = []
     @State private var repeatAnimationOnAppear = true
     
+    private let pagination = PaginationConfiguration(pageSize: 10)
+    
+    /// Danh sách xếp từ đầu mùa nên mở sẵn trang có trận từ hôm nay trở đi.
+    /// Lịch sử đối đầu xếp trận mới trước nên mở trang đầu.
+    private var isStartMatch: ((Match) -> Bool)? {
+        guard case .FullActions = kindMatchView else { return nil }
+        let today = Calendar.current.startOfDay(for: .now).ISO8601Format()
+        return { $0.utcDate >= today }
+    }
+    
     var body: some View {
         PaginatedList(
             dataSource: InMemoryDataSource(items: matches)
-            , configuration: PaginationConfiguration(pageSize: 10)) { match in
+            , configuration: pagination
+            , startAt: isStartMatch) { match in
                 Group {
                     switch kindMatchView {
                     case .NoneAction:
@@ -359,7 +370,7 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
                 stateStoreVM: viewModel
                 , match: match
                 , isVisible: showModels.indices.contains(index) ? $showModels[index] : .constant(false)
-                , delay: Double(index) * 0.03
+                , delay: Double(pagination.positionInPage(of: index)) * 0.03
                 , onEventTeam: onTeamEvent
                 , onEventMatch: onMatchEvent)
             .onAppear{

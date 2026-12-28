@@ -111,7 +111,7 @@ struct ScoreSection: View {
     
     var body: some View {
         VStack {
-            if let _ = match.score.winner {
+            if match.hasScore {
                 ScoreView(score: match.score)
                     .font(.body.bold())
                     .padding(5)

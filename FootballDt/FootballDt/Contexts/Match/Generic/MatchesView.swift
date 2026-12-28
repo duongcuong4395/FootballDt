@@ -52,11 +52,9 @@ struct MatchesByCompetitionView: View {
     private func handleTeamEvent(_ event: ItemEvent<Team>) {
         switch event {
         case .viewDetail(let team):
-            Task {
-                await teamVM.getTeamDetail(by: team.id ?? 0)
-                withAnimation(.spring()) {
-                    router.navigationTeamDetail()
-                }
+            teamVM.loadTeamDetail(for: team)
+            withAnimation(.spring()) {
+                router.navigationTeamDetail()
             }
         default:
             break
@@ -91,12 +89,12 @@ struct MatchesByTeamView: View {
     }
     
     private func loadDataIfNeeded() {
-        guard case .success(data: let team) = teamVM.teamStatus else { return }
+        guard let teamID = teamVM.selectedTeam?.id else { return }
         
         if case .idle = matchesByTeamVM.state {
             Task {
                 await matchesByTeamVM.loadMatches(
-                    by: team.id ?? 0,
+                    by: teamID,
                     and: Filters(competitions: availableCompetitionCodes.joined(separator: ","))
                 )
             }
@@ -106,22 +104,13 @@ struct MatchesByTeamView: View {
     private func handleTeamEvent(_ event: ItemEvent<Team>) {
         switch event {
         case .viewDetail(let team):
-            guard case .success(data: let team2) = teamVM.teamStatus
-                    , team2.id != team.id
-            else { return }
+            guard team.id != teamVM.selectedTeam?.id else { return }
             
-            Task {
-                
-                withAnimation(.spring()){
-                    matchesByTeamVM.setState(.loading(previous: []))
-                }
-                await teamVM.getTeamDetail(by: team.id ?? 0)
-                withAnimation(.spring()){
-                    matchesByTeamVM.setState(.idle)
-                }
-                // withAnimation(.spring()) {
-                    //router.navigationTeamDetail()
-                //}
+            // reset() đưa cả vị trí tab giải về đầu, vì đội mới có thể ít giải hơn.
+            // Về idle thì view tự gọi loadDataIfNeeded() cho đội mới.
+            withAnimation(.spring()) {
+                teamVM.loadTeamDetail(for: team)
+                matchesByTeamVM.reset()
             }
         default:
             break

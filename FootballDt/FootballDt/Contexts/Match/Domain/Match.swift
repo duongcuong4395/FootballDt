@@ -75,6 +75,11 @@ struct Match: Identifiable, Equatable, Sendable {
     var referees: [Referee]
     
     // Computed properties (no storage)
+    /// Có tỷ số để hiện, kể cả khi trận đang đá và chưa có đội thắng
+    var hasScore: Bool {
+        score.fullTime.home != nil && score.fullTime.away != nil
+    }
+    
     var isLive: Bool {
         status == .inPlay || status == .paused
     }
@@ -100,6 +105,11 @@ struct Match: Identifiable, Equatable, Sendable {
     }
 }
 
+enum MatchOrder: Sendable {
+    case oldestFirst
+    case newestFirst
+}
+
 struct Matches: Sendable {
     var filters: Filters?
     var resultSet: ResultSet?
@@ -115,14 +125,16 @@ struct Matches: Sendable {
     init(
         filters: Filters? = nil, resultSet: ResultSet? = nil, competition: Competition? = nil
         , aggregates: Aggregates? = nil
-        , matches: [Match]) {
+        , matches: [Match]
+        , order: MatchOrder = .newestFirst) {
             
         self.filters = filters
         self.resultSet = resultSet
         self.competition = competition
         self.aggregates = aggregates
-        self.matches = matches
-        self.matches = self.matches.sorted { $0.utcDate > $1.utcDate }
+        self.matches = matches.sorted {
+            order == .oldestFirst ? $0.utcDate < $1.utcDate : $0.utcDate > $1.utcDate
+        }
     }
 }
 
@@ -138,6 +150,7 @@ struct ResultSet: Sendable {
     var losses: Int?
     
     var fromDateToDate: String {
+        guard !first.isEmpty, !last.isEmpty else { return "" }
         return DateParser.convert(first, to: "dd/MM/yyyy") + " - " + DateParser.convert(last, to: "dd/MM/yyyy")
     }
 }
@@ -157,7 +170,6 @@ struct MatchByCompetition: Identifiable, Equatable, Sendable {
         self.id = id
         self.competition = competition
         self.matches = matches
-        self.matches = self.matches?.sorted { $0.utcDate > $1.utcDate }
     }
 }
 
@@ -238,6 +250,18 @@ struct Team: Identifiable, Equatable, Sendable {
     var displayName: String {
         shortName ?? name ?? ""
     }
+    
+    /// Ví dụ "Arsenal (1886)"
+    var displayNameWithFounded: String {
+        displayName.appendingFounded(founded)
+    }
+}
+
+extension String {
+    /// Thêm năm thành lập nếu có
+    func appendingFounded(_ founded: Int?) -> String {
+        founded.map { "\(self) (\($0))" } ?? self
+    }
 }
 
 struct Squad: Sendable {
@@ -316,6 +340,7 @@ struct TeamScore: Equatable, Codable, Sendable {
 
 extension Array where Element == Match {
 
+    /// Giữ nguyên thứ tự trận trong mỗi giải
     func groupedByCompetition() -> [MatchByCompetition] {
         Dictionary(grouping: self, by: { $0.competition.id })
             .compactMap { _, matches in
@@ -453,6 +478,7 @@ extension Filters: QueryParamConvertible {
 
         limit.map { params["limit"] = $0 }
         season.map { params["season"] = $0 }
+        competitions.map { params["competitions"] = $0 }
 
         return params
     }

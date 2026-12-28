@@ -14,31 +14,24 @@ struct Head2HeadDetailView: View {
     @EnvironmentObject var matchesByHeadToHeadVM: MatchesByHeadToHeadViewModel
     
     var body: some View {
-        HStack {
-            if let homeTeam = matchesByHeadToHeadVM.homeTeam {
-                TeamDetailByMatch(team: homeTeam)
+        switch matchesByHeadToHeadVM.teamsStatus {
+        case .idle:
+            Color.clear.onAppear { loadTeams() }
+        case .loading:
+            ProgressView("Loading teams...")
+        case .success(let teams):
+            HStack {
+                TeamDetailByMatch(team: teams.home)
+                TeamDetailByMatch(team: teams.away)
             }
-                
-            if let awayTeam = matchesByHeadToHeadVM.awayTeam {
-                TeamDetailByMatch(team: awayTeam)
-            }
+        case .failure(let error):
+            ErrorView(error: error) { loadTeams() }
         }
-        .onAppear{
-            guard matchesByHeadToHeadVM.homeTeam == nil && matchesByHeadToHeadVM.awayTeam == nil else { return }
-            
-            guard case .success(let match) = matchDetailVM.state else { return }
-            
-            let teamAPIService = TeamAPIService()
-            let getTeamDetailUserCase = GetTeamDetailUserCase(repository: teamAPIService)
-            
-            guard let homeTeamId = match.homeTeam.id else { return }
-            guard let awayTeamId = match.awayTeam.id else { return }
-            Task {
-                matchesByHeadToHeadVM.homeTeam = try await getTeamDetailUserCase.execute(by: homeTeamId)
-                matchesByHeadToHeadVM.awayTeam = try await getTeamDetailUserCase.execute(by: awayTeamId)
-            }
-            
-        }
+    }
+    
+    private func loadTeams() {
+        guard case .success(let match) = matchDetailVM.state else { return }
+        Task { await matchesByHeadToHeadVM.loadTeams(for: match) }
     }
 }
 

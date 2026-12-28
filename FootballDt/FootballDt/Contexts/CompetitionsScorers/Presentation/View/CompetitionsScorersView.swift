@@ -59,6 +59,8 @@ struct ListScorerView: View {
     
     @State private var showModels: [Bool] = []
     @State private var repeatAnimationOnApear = true
+    
+    private let pagination = PaginationConfiguration(pageSize: 10)
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
@@ -66,7 +68,7 @@ struct ListScorerView: View {
         PaginatedGrid(
             dataSource: InMemoryDataSource(items: scorers)
             , columns: columns
-            , configuration: PaginationConfiguration(pageSize: 10)
+            , configuration: pagination
             , header: getHeaderView
             , content: getItemView
         ).onAppear{
@@ -94,7 +96,7 @@ struct ListScorerView: View {
             ScorerItemView(
                 scorer: scorer
                 , isVisible: $showModels.indices.indices.contains(index) ? $showModels[index] : .constant(false)
-                , delay: Double(index) * 0.03)
+                , delay: Double(pagination.positionInPage(of: index)) * 0.03)
             .onAppear{
                 guard showModels.count > 0 else { return }
                 guard showModels[index] == false else { return }

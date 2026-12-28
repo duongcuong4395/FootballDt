@@ -84,6 +84,7 @@ struct CompetitionMatchesDataSource: MatchesDataSource {
             , resultSet: data.resultSet
             , competition: data.competition
             , matches: data.matches
+            , order: .oldestFirst
         )
     }
 }
@@ -99,6 +100,7 @@ struct TeamMatchesDataSource: MatchesDataSource {
             filters: data.filters
             , resultSet: data.resultSet
             , matches: data.matches ?? []
+            , order: .oldestFirst
         )
     }
 }
@@ -110,12 +112,35 @@ class MatchDetailViewModel: SingleStateStore<Match> {}
 @MainActor
 class MatchesByHeadToHeadViewModel: BaseMatchesViewModel {
     let fetchMatchesByHeadToHeadUC: FetchMatchesByHeadToHeadUseCase
+    private let getTeamDetailUserCase: GetTeamDetailUserCase
     
-    @Published var awayTeam: Team?
-    @Published var homeTeam: Team?
+    /// Chi tiết hai đội của trận, dùng cho tab Information
+    @Published private(set) var teamsStatus: ModelsStatus<(home: Team, away: Team)> = .idle
     
-    init(fetchMatchesByHeadToHeadUC: FetchMatchesByHeadToHeadUseCase) {
+    init(
+        fetchMatchesByHeadToHeadUC: FetchMatchesByHeadToHeadUseCase
+        , getTeamDetailUserCase: GetTeamDetailUserCase
+    ) {
         self.fetchMatchesByHeadToHeadUC = fetchMatchesByHeadToHeadUC
+        self.getTeamDetailUserCase = getTeamDetailUserCase
+    }
+    
+    func loadTeams(for match: Match) async {
+        guard !teamsStatus.isLoading else { return }
+        
+        guard let homeTeamID = match.homeTeam.id, let awayTeamID = match.awayTeam.id else {
+            teamsStatus = .failure(error: "The teams for this match are not confirmed yet.")
+            return
+        }
+        
+        teamsStatus = .loading
+        do {
+            async let home = getTeamDetailUserCase.execute(by: homeTeamID)
+            async let away = getTeamDetailUserCase.execute(by: awayTeamID)
+            teamsStatus = .success(data: (home: try await home, away: try await away))
+        } catch {
+            teamsStatus = .failure(error: error.localizedDescription)
+        }
     }
     
     func getMatchesByHeadToHead(by matchID: Int, and filters: Filters?) async {

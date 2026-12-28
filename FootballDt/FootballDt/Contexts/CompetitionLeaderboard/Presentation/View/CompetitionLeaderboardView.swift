@@ -36,7 +36,7 @@ import SwiftUI
      @ViewBuilder
      private func GetContentView(rankings: [Rankings]?) -> some View {
          VStack {
-             if let rankings = rankings {
+             if let rankings, let firstRanking = rankings.first {
                  if rankings.count > 1 {
                      ScrollView(showsIndicators: false) {
                          LazyVStack(spacing: 5) {
@@ -50,8 +50,10 @@ import SwiftUI
                          }
                      }
                  } else {
-                     RankingsView(listRank: rankings[0].rankings, hasEffectOnApear: true)
+                     RankingsView(listRank: firstRanking.rankings, hasEffectOnApear: true)
                  }
+             } else {
+                 EmptyStateView(message: "No standings available")
              }
          }
          .onAppear {
@@ -132,11 +134,9 @@ struct RankingsView: View {
                 , delay: Double(index) * 0.03)
             .foregroundColor(positionColor(rank.position))
             .onTapGesture {
-                Task {
-                    await teamVM.getTeamDetail(by: rank.team.id ?? 0)
-                    withAnimation(.spring()) {
-                        router.navigationTeamDetail()
-                    }
+                teamVM.loadTeamDetail(for: rank.team)
+                withAnimation(.spring()) {
+                    router.navigationTeamDetail()
                 }
             }
         }

@@ -66,7 +66,7 @@ struct TeamDetailView: View {
                 if let area = team.area {
                     AreaItemView(area: area, showName: false, imageSize: 20)
                 }
-                Text(team.area?.name ?? "" + "(\(team.founded ?? 0))")
+                Text((team.area?.name ?? "").appendingFounded(team.founded))
                     .font(.body.bold())
                 Spacer()
             }

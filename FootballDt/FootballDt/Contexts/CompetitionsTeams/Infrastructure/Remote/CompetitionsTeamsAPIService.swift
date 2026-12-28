@@ -7,9 +7,9 @@
 
 import Networking
 
-class CompetitionsTeamsAPIService: APIExecution, CompetitionsTeamsRepository {
+class CompetitionsTeamsAPIService: FootballAPIClient, CompetitionsTeamsRepository {
     func getCompetitionsTeams(by competitionCode: String, and season: String?) async throws -> CompetitionsTeams {
-        let response: GetCompetitionsTeamsAPIResponse = try await sendRequest(for: CompetitionEndpoint<GetCompetitionsTeamsAPIResponse>.GetTeams(competitionCode: competitionCode, season: season))
+        let response: GetCompetitionsTeamsAPIResponse = try await fetch(CompetitionEndpoint<FootballAPIResponse<GetCompetitionsTeamsAPIResponse>>.GetTeams(competitionCode: competitionCode, season: season))
         
         return response.toDomain()
     }

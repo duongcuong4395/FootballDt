@@ -15,16 +15,20 @@ struct ListCompetitionRouteView: View {
     var body: some View {
         VStack {
             switch listCompetitionVM.listCompetitionStatus {
+            case .success(data: let competitions) where competitions.isEmpty:
+                EmptyStateView(message: "No competitions found")
             case .success(data: let competitions):
                 ScrollView(showsIndicators: false) {
                     SmartGrid(columns: DeviceSize.current.isPad ? 5 : 2, spacing: .medium) {
                         ListCompetitionView(listCompetition: competitions, tappedCompetition: tappedCompetition)
                     }
                 }
-            case .loading:
-                ProgressView()
-            default:
-                EmptyView()
+            case .idle, .loading:
+                ProgressView("Loading competitions...")
+            case .failure(let error):
+                ErrorView(error: error) {
+                    Task { await listCompetitionVM.getAllCompetition() }
+                }
             }
         }
     }

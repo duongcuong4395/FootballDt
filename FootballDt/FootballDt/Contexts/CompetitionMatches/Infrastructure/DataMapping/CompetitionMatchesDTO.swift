@@ -73,7 +73,8 @@ struct SeasonSimpleDTO: Codable {
 // MARK: - ResultSet
 struct ResultSetDTO: Codable {
     var count: Int
-    var first, last: String
+    /// API bỏ hai trường này khi không có trận nào
+    var first, last: String?
     var played: Int?
     
     var competitions: String?
@@ -84,8 +85,8 @@ struct ResultSetDTO: Codable {
     func toDomain() -> ResultSet {
         ResultSet(
             count: count
-            , first: first
-            , last: last
+            , first: first ?? ""
+            , last: last ?? ""
             , played: played
             , competitions: competitions
             , wins: wins

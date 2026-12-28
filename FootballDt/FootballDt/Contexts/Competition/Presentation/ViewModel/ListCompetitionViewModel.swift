@@ -48,6 +48,7 @@ var availableCompetitionCodes: [String] =  availablecompetitions.map{ $0.code }
 
 
 
+@MainActor
 class ListCompetitionViewModel: ObservableObject {
     @Published var listCompetitionStatus: ModelsStatus<[Competition]> = .idle
     @Published var competitionSelected: ModelsStatus<Competition> = .idle
@@ -64,6 +65,9 @@ class ListCompetitionViewModel: ObservableObject {
     }
     
     func getAllCompetition() async {
+        guard !listCompetitionStatus.isLoading else { return }
+        listCompetitionStatus = .loading
+        
         do {
             let data: [Competition] = try await getAllCompetitionUserCase.execute()
             
@@ -71,13 +75,9 @@ class ListCompetitionViewModel: ObservableObject {
                 availableCompetitionCodes.contains($0.code ?? "")
             }
             
-            DispatchQueue.main.async {
-                self.listCompetitionStatus = .success(data: dt)
-            }
+            listCompetitionStatus = .success(data: dt)
         } catch {
-            DispatchQueue.main.async {
-                self.listCompetitionStatus = .failure(error: error.localizedDescription)
-            }
+            listCompetitionStatus = .failure(error: error.localizedDescription)
         }
     }
     

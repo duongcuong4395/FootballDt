@@ -60,6 +60,8 @@ struct listCompetitionTeamsView: View {
     @State private var showModels: [Bool] = []
     @State private var repeatAnimationOnApear = true
     
+    private let pagination = PaginationConfiguration(pageSize: 10)
+    
     // Router
     @EnvironmentObject var router: FootballDtRouter
     // for navigation to Team Detail View
@@ -68,7 +70,7 @@ struct listCompetitionTeamsView: View {
     var body: some View {
         PaginatedList(
             dataSource: InMemoryDataSource(items: teams)
-            , configuration: PaginationConfiguration(pageSize: 10)
+            , configuration: pagination
             , content: getItemView)
         .onAppear{
             withAnimation {
@@ -93,7 +95,7 @@ struct listCompetitionTeamsView: View {
             TeamItemForCompetitionView(
                 team: team
                 , isVisible: $showModels.indices.indices.contains(index) ? $showModels[index] : .constant(false)
-                , delay: Double(index) * 0.03
+                , delay: Double(pagination.positionInPage(of: index)) * 0.03
                 , itemBuilder: ItemBuilderForCompetitionTeam()
                 , onEvent: handleEvent)
             .onAppear{
@@ -167,7 +169,7 @@ struct TeamItemView: View {
                 if let area = team.area {
                     AreaItemView(area: area, showName: false, imageSize: 20)
                 }
-                Text(team.shortName ?? "" + "(\(team.founded ?? 0))")
+                Text(team.displayNameWithFounded)
                     .font(.body.bold())
                 Spacer()
             }
@@ -215,7 +217,7 @@ struct TeamItemForScorerView: View {
     var body: some View {
         HStack(spacing: 5) {
             RemoteImageView(urlString: team.crest, size: 20)
-            Text(team.shortName ?? "" + "(\(team.founded ?? 0))")
+            Text(team.displayNameWithFounded)
                 .font(.caption.bold())
             Spacer()
         }

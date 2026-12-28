@@ -8,11 +8,11 @@
 import Networking
 
 
-class TeamAPIService: APIExecution, TeamRepository {
+class TeamAPIService: FootballAPIClient, TeamRepository {
     
     
     func getTeamDetail(by teamID: Int) async throws -> Team {
-        let response: TeamDTO = try await sendRequest(for: TeamEndpoint<TeamDTO>.GetTeamDetail(teamID: teamID))
+        let response: TeamDTO = try await fetch(TeamEndpoint<FootballAPIResponse<TeamDTO>>.GetTeamDetail(teamID: teamID))
         
         return response.toDomain()
     }

@@ -69,6 +69,9 @@ class BaseMatchesViewModel: StateStore<Match> {
             resultSet = data.resultSet
             aggregates = data.aggregates
             matchesByCompetition = data.matchesByCompetition
+            if !matchesByCompetition.indices.contains(selectedCompetitionIndex) {
+                selectedCompetitionIndex = 0
+            }
             setState(.success(data.matches))
             print("🎯 State updated")
         } catch {

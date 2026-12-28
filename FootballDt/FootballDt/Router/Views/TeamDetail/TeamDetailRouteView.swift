@@ -26,17 +26,23 @@ struct TeamDetailRouteHeaderView: View {
     @EnvironmentObject var matchesByTeamVM: MatchesByTeamViewModel
     
     var body: some View {
-        if case .success(data: let team) = teamVM.teamStatus {
-            RouteHeaderView(
-                backRouteAction: backRoute
-                , contentView: getTeamItemHeaderView(by: team))
-        }
+        // Luôn có nút Back, kể cả khi tải chi tiết đội bị lỗi
+        RouteHeaderView(
+            backRouteAction: backRoute
+            , contentView: headerContentView)
     }
     
     func backRoute() {
         matchesByTeamVM.resetAll()
         teamVM.resetAll()
         router.pop()
+    }
+    
+    @ViewBuilder
+    private var headerContentView: some View {
+        if let team = teamVM.selectedTeam {
+            getTeamItemHeaderView(by: team)
+        }
     }
     
     @ViewBuilder
@@ -62,8 +68,10 @@ struct TeamDetailGeneralView: View {
             ProgressView("Loading team...")
         case .success(let team):
             TeamDetailView(team: team)
-        case .failure(_):
-            ErrorView(error: "") { }
+        case .failure(let error):
+            ErrorView(error: error) {
+                teamVM.retry()
+            }
         }
     }
 }

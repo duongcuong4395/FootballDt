@@ -18,7 +18,8 @@ struct MatchDetailRouteView: View {
         
         self._matchesByHeadToHeadVM = StateObject(
             wrappedValue: MatchesByHeadToHeadViewModel(
-                fetchMatchesByHeadToHeadUC: fetchMatchesByHeadToHeadUC)
+                fetchMatchesByHeadToHeadUC: fetchMatchesByHeadToHeadUC
+                , getTeamDetailUserCase: GetTeamDetailUserCase(repository: TeamAPIService()))
         )
     }
     

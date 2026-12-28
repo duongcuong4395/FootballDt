@@ -54,6 +54,11 @@ public struct PaginationConfiguration {
     }
     
     public static let `default` = PaginationConfiguration()
+    
+    /// Position of an item inside its own page, from its index in the whole list
+    public func positionInPage(of index: Int) -> Int {
+        index % pageSize
+    }
 }
 
 // MARK: - 3. State Management
@@ -95,11 +100,21 @@ public final class PaginationViewModel<DataSource: PageableDataSource>: Observab
     
     public init(
         dataSource: DataSource,
-        configuration: PaginationConfiguration = .default
+        configuration: PaginationConfiguration = .default,
+        startAt isStartItem: ((DataSource.Item) -> Bool)? = nil
     ) {
         self.dataSource = dataSource
         self.configuration = configuration
-        self.loadPage(1)
+        self.loadPage(isStartItem.map(firstPage(where:)) ?? 1)
+    }
+    
+    /// The page of the first matching item, or the last page if nothing matches
+    private func firstPage(where isMatch: (DataSource.Item) -> Bool) -> Int {
+        let pageSize = configuration.pageSize
+        let lastPage = max(1, (dataSource.totalItems + pageSize - 1) / pageSize)
+        return (1...lastPage).first { page in
+            dataSource.items(for: page, pageSize: pageSize).contains(where: isMatch)
+        } ?? lastPage
     }
     
     // MARK: - Public API
@@ -304,13 +319,15 @@ public struct PaginatedList<
     public init(
         dataSource: DataSource,
         configuration: PaginationConfiguration = .default,
+        startAt isStartItem: ((DataSource.Item) -> Bool)? = nil,
         @ViewBuilder content: @escaping (DataSource.Item) -> Content,
         emptyView: AnyView? = nil,
         loadingView: AnyView? = nil
     ) {
         _viewModel = StateObject(wrappedValue: PaginationViewModel(
             dataSource: dataSource,
-            configuration: configuration
+            configuration: configuration,
+            startAt: isStartItem
         ))
         self.content = content
         self.emptyView = emptyView

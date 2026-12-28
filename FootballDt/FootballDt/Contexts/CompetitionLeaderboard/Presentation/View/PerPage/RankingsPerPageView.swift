@@ -220,10 +220,9 @@ struct RankingsViewFixed: View {
     }
     
     private func handleTap(_ rank: Rank) {
-        guard let teamId = rank.team.id else { return }
         
         Task {
-            await teamVM.getTeamDetail(by: teamId)
+            teamVM.loadTeamDetail(for: rank.team)
             withAnimation(.spring()) {
                 router.navigationTeamDetail()
             }
