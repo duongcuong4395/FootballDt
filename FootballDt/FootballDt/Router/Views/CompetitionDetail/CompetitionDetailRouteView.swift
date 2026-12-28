@@ -38,7 +38,7 @@ struct CompetitionDetailRouteHeaderView: View {
     
     func backRoute() {
         listCompetitionVM.resetCompetitionSelected()
-        matchesByCompetitionVM.setState(.idle)
+        matchesByCompetitionVM.reset()
         leaderboardVM.reset()
         competitionsTeamsVM.reset()
         competitionsScorersVM.reset()

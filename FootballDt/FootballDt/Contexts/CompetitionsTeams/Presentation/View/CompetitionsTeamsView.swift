@@ -30,7 +30,7 @@ struct CompetitionTeamsView: View {
             case .failure(let error):
                 //Text("TeamsView failure \(error)")
                 ErrorView(error: error) {
-                    loadDataIfNeeded()
+                    loadData()
                 }
             }
             
@@ -39,12 +39,16 @@ struct CompetitionTeamsView: View {
     }
     
     private func loadDataIfNeeded() {
+        guard case .idle = competitionsTeamsVM.competitionsTeamsStatus else { return }
+        loadData()
+    }
+    
+    /// Tải bất kể trạng thái hiện tại, dùng cho Retry
+    private func loadData() {
         guard case .success(data: let competition) = listCompetitionVM.competitionSelected else { return }
         
-        if case .idle = competitionsTeamsVM.competitionsTeamsStatus {
-            Task {
-                await competitionsTeamsVM.getCompetitionsTeams(by: competition.code ?? "", and: nil)
-            }
+        Task {
+            await competitionsTeamsVM.getCompetitionsTeams(by: competition.code ?? "", and: nil)
         }
     }
 }

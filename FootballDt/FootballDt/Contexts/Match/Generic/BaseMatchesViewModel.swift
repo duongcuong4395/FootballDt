@@ -33,6 +33,9 @@ class BaseMatchesViewModel: StateStore<Match> {
     // MARK: - Private Properties
     private var allMatches: [Match] = []
     
+    /// Id của lần tải mới nhất. Kết quả mang id cũ sẽ bị bỏ qua.
+    private var currentLoadID = UUID()
+    
     // MARK: - Computed Properties
     
     var selectedMatches: [Match] {
@@ -45,24 +48,32 @@ class BaseMatchesViewModel: StateStore<Match> {
     // MARK: - Public Methods
     
     /// Load matches từ data source và group theo competition
+    ///
+    /// Không dùng `loadPage` của `StateStore`: hàm đó vẫn ghi state sau khi reset hoặc bị hủy,
+    /// nên dữ liệu của giải cũ có thể hiện ở giải mới.
     func loadMatchesGrouped(dataSource: MatchesDataSource) async {
-        await loadPage(page: 0) { [weak self] page, pageSize in
-            guard let self = self else { throw StateError.cancelled }
-            
-            let data = try await dataSource.fetchMatches()
+        let loadID = UUID()
+        currentLoadID = loadID
+        setState(.loading(previous: nil))
+        
+        do {
+            let data = try await Task<Matches, Error>.retrying {
+                try await dataSource.fetchMatches()
+            }
+            guard loadID == currentLoadID else { return }
             
             print("✅ Fetched \(data.matches.count) matches")
             print("📊 Competitions: \(data.matchesByCompetition.count)")
             
             // Update metadata
-            await MainActor.run {
-                self.resultSet = data.resultSet
-                self.aggregates = data.aggregates
-                self.matchesByCompetition = data.matchesByCompetition                
-                print("🎯 State updated")
-            }
-            
-            return data.matches// ?? []
+            resultSet = data.resultSet
+            aggregates = data.aggregates
+            matchesByCompetition = data.matchesByCompetition
+            setState(.success(data.matches))
+            print("🎯 State updated")
+        } catch {
+            guard loadID == currentLoadID else { return }
+            setState(.failure(.unknown(error.localizedDescription), previous: nil))
         }
     }
     
@@ -100,6 +111,7 @@ class BaseMatchesViewModel: StateStore<Match> {
     
     /// Reset về trạng thái ban đầu
     func reset() {
+        currentLoadID = UUID()
         setState(.idle)
         resultSet = nil
         matchesByCompetition = []

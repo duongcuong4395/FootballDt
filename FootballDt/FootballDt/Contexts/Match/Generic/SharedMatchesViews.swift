@@ -57,7 +57,8 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
                     matches: matches
                     , kindMatchView: kindMatchView,
                     onTeamEvent: onTeamEvent,
-                    onMatchEvent: handleMatchEvent // onMatchEvent
+                    onMatchEvent: handleMatchEvent, // onMatchEvent
+                    onConfigureAI: { aiAnalysisManager.showAIConfigSheet = true }
                 )
                 .sheet(isPresented: $aiAnalysisManager.showAnalysisView) {
                     aiAnalysisManager.selectedMatchForAnalysis = nil
@@ -85,14 +86,12 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
                         aiAnalysisManager.loadingOverlay
                     }
                 }
-                .toolbar {
-                    aiAnalysisManager.aiToolbarMenu
-                }
                 .onAppear { print("✅ Success with \(matches.count) matches") }
                 
             case .failure(let error, previous: _):
                 ErrorView(error: error.localizedDescription) {
-                    loadAction()
+                    // Về idle, nhánh .idle ở trên sẽ gọi loadAction()
+                    viewModel.reset()
                 }
                 .onAppear { print("❌ Error: \(error.localizedDescription)") }
 
@@ -132,15 +131,25 @@ struct MatchesSuccessView<VM: BaseMatchesViewModel>: View {
     var kindMatchView: KindMatchView
     var onTeamEvent: (ItemEvent<Team>) -> Void
     var onMatchEvent: (ItemEvent<Match>) -> Void
+    var onConfigureAI: () -> Void
     
     @Environment(\.colorScheme) var colorScheme
     @Namespace var animation
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Result Set Info
-            if let resultSet = viewModel.resultSet {
-                ResultSetInfoView(resultSet: resultSet)
+            HStack(alignment: .top) {
+                // Result Set Info
+                if let resultSet = viewModel.resultSet {
+                    ResultSetInfoView(resultSet: resultSet)
+                }
+                
+                Spacer(minLength: 0)
+                
+                // Navigation bar bị ẩn nên nút cấu hình AI đặt trong nội dung, không dùng .toolbar
+                if case .FullActions = kindMatchView {
+                    AIConfigurationButton(action: onConfigureAI)
+                }
             }
             
             // Competition Tabs
@@ -184,6 +193,21 @@ struct MatchesSuccessView<VM: BaseMatchesViewModel>: View {
             }
         }
         .padding(5)
+    }
+}
+
+// MARK: - AI Configuration Button
+
+struct AIConfigurationButton: View {
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "gearshape")
+                .frame(width: 44, height: 30)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("AI Configuration")
     }
 }
 

@@ -88,7 +88,7 @@ struct Match: Identifiable, Equatable, Sendable {
     }
     
     var eventTime: String {
-        DateParser.convert(utcDate, to: "hh:mm dd/MM/yyyy")
+        DateParser.convert(utcDate, to: "HH:mm dd/MM/yyyy")
     }
     
     var like: Bool = false

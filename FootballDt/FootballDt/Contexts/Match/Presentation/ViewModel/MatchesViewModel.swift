@@ -64,8 +64,7 @@ class MatchesByTeamViewModel: BaseMatchesViewModel {
     }
     
     func resetAll() {
-        setState(.idle)
-        selectedCompetitionIndex = 0
+        reset()
     }
     
 }

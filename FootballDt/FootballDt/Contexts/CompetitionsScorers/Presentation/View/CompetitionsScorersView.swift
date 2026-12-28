@@ -26,19 +26,23 @@ struct CompetitionScorersView: View {
                 }
             case .failure(let error):
                 ErrorView(error: error) {
-                    loadDataIfNeeded()
+                    loadData()
                 }
             }
         }
     }
     
     func loadDataIfNeeded() {
+        guard case .idle = competitionScorersVM.competitionsScorersStatus else { return }
+        loadData()
+    }
+    
+    /// Tải bất kể trạng thái hiện tại, dùng cho Retry
+    private func loadData() {
         guard case .success(data: let competition) = listCompetitionVM.competitionSelected else { return }
         
-        if case .idle = competitionScorersVM.competitionsScorersStatus {
-            Task {
-                await competitionScorersVM.getCompetitionsScorers(by: competition.code ?? "", and: Filters(season: nil, limit: 300))
-            }
+        Task {
+            await competitionScorersVM.getCompetitionsScorers(by: competition.code ?? "", and: Filters(season: nil, limit: 300))
         }
     }
 }

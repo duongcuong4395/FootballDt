@@ -7,32 +7,36 @@
 
 import SwiftUI
 
+@MainActor
 class CompetitionsScorersViewModel: ObservableObject {
     @Published var competitionsScorersStatus: ModelsStatus<CompetitionsScorers> = .idle
     
     private var getCompetitionsScorersUserCase: GetCompetitionsScorersUserCase
+
+    /// Id của request mới nhất. Kết quả mang id cũ sẽ bị bỏ qua.
+    private var currentRequestID = UUID()
     
     init(getCompetitionsScorersUserCase: GetCompetitionsScorersUserCase) {
         self.getCompetitionsScorersUserCase = getCompetitionsScorersUserCase
     }
     
     func getCompetitionsScorers(by competitionCode: String, and filter: Filters?) async {
-        DispatchQueue.main.async {
-            self.competitionsScorersStatus = .loading
-        }
+        let requestID = UUID()
+        currentRequestID = requestID
+        competitionsScorersStatus = .loading
+        
         do {
             let data = try await getCompetitionsScorersUserCase.execute(by: competitionCode, and: filter)
-            DispatchQueue.main.async {
-                self.competitionsScorersStatus = .success(data: data)
-            }
+            guard requestID == currentRequestID else { return }
+            competitionsScorersStatus = .success(data: data)
         } catch {
-            DispatchQueue.main.async {
-                self.competitionsScorersStatus = .failure(error: error.localizedDescription)
-            }
+            guard requestID == currentRequestID else { return }
+            competitionsScorersStatus = .failure(error: error.localizedDescription)
         }
     }
     
     func reset() {
+        currentRequestID = UUID()
         self.competitionsScorersStatus = .idle
     }
 }

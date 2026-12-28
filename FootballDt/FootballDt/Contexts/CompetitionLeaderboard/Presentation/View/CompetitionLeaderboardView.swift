@@ -27,7 +27,7 @@ import SwiftUI
                  GetContentView(rankings: data.rankings)
              case .failure(let error):
                  ErrorView(error: error) {
-                     loadDataIfNeeded()
+                     loadData()
                  }
              }
          }
@@ -60,12 +60,16 @@ import SwiftUI
      }
      
      func loadDataIfNeeded() {
+         guard case .idle = leaderboardVM.leaderboardStatus else { return }
+         loadData()
+     }
+     
+     /// Tải bất kể trạng thái hiện tại, dùng cho Retry
+     private func loadData() {
          guard case .success(data: let competition) = listCompetitionVM.competitionSelected else { return }
          
-         if case .idle = leaderboardVM.leaderboardStatus {
-             Task {
-                 await leaderboardVM.getLeaderboard(by: competition.code ?? "", and: nil)
-             }
+         Task {
+             await leaderboardVM.getLeaderboard(by: competition.code ?? "", and: nil)
          }
      }
  }
