@@ -29,6 +29,7 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
     @ObservedObject var router: FootballDtRouter
     @ObservedObject var matchDetailVM: MatchDetailViewModel
     
+    /// `StateObject` chỉ chạy biểu thức truyền vào một lần, không phải mỗi lần dựng view
     @StateObject var aiAnalysisManager: MatchAIAnalysisManager
     
     var kindMatchView: KindMatchView = .FullActions

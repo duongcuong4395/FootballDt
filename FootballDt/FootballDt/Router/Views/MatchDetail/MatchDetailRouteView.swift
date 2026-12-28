@@ -8,20 +8,17 @@
 import SwiftUI
 
 struct MatchDetailRouteView: View {
+    @EnvironmentObject private var container: AppDependencyContainer
     
-    @StateObject private var matchesByHeadToHeadVM: MatchesByHeadToHeadViewModel
-    @State private var menu: MatchDetailRouteMenu = .General
-    
-    init() {
-        lazy var matchAPIService = MatchAPIService()
-        lazy var fetchMatchesByHeadToHeadUC = FetchMatchesByHeadToHeadUseCase(repository: matchAPIService)
-        
-        self._matchesByHeadToHeadVM = StateObject(
-            wrappedValue: MatchesByHeadToHeadViewModel(
-                fetchMatchesByHeadToHeadUC: fetchMatchesByHeadToHeadUC
-                , getTeamDetailUserCase: GetTeamDetailUserCase(repository: TeamAPIService()))
-        )
+    var body: some View {
+        MatchDetailContainerView(matchesByHeadToHeadVM: container.makeMatchesByHeadToHeadVM())
     }
+}
+
+private struct MatchDetailContainerView: View {
+    
+    @StateObject var matchesByHeadToHeadVM: MatchesByHeadToHeadViewModel
+    @State private var menu: MatchDetailRouteMenu = .General
     
     var body: some View {
         RouteGenericView(

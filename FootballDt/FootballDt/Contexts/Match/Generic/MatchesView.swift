@@ -18,21 +18,15 @@ struct MatchesByCompetitionView: View {
     @EnvironmentObject var teamVM: TeamViewModel
     @EnvironmentObject var router: FootballDtRouter
     @EnvironmentObject var matchDetailVM: MatchDetailViewModel
-    
-    @StateObject private var aiAnalysisManager: MatchAIAnalysisManager
-    
-    init() {
-        // Tạo ngay trong StateObject để chỉ chạy một lần, không phải mỗi lần dựng view
-        _aiAnalysisManager = StateObject(
-            wrappedValue: MatchAIAnalysisManager(aiCoordinator: AIAnalysisCoordinator()))
-    }
+    @EnvironmentObject var container: AppDependencyContainer
     
     var body: some View {
         MatchesContainerView(
             viewModel: matchesByCompetitionVM
             , teamVM: teamVM
             , router: router
-            , matchDetailVM: matchDetailVM, aiAnalysisManager: aiAnalysisManager
+            , matchDetailVM: matchDetailVM
+            , aiAnalysisManager: container.makeAIAnalysisManager()
             , onTeamEvent: handleTeamEvent
             , loadAction: loadDataIfNeeded)
     }
@@ -71,21 +65,15 @@ struct MatchesByTeamView: View {
     @EnvironmentObject var teamVM: TeamViewModel
     @EnvironmentObject var router: FootballDtRouter
     @EnvironmentObject var matchDetailVM: MatchDetailViewModel
-    
-    @StateObject private var aiAnalysisManager: MatchAIAnalysisManager
-    
-    init() {
-        // Tạo ngay trong StateObject để chỉ chạy một lần, không phải mỗi lần dựng view
-        _aiAnalysisManager = StateObject(
-            wrappedValue: MatchAIAnalysisManager(aiCoordinator: AIAnalysisCoordinator()))
-    }
+    @EnvironmentObject var container: AppDependencyContainer
     
     var body: some View {
         MatchesContainerView(
             viewModel: matchesByTeamVM
             , teamVM: teamVM
             , router: router
-            , matchDetailVM: matchDetailVM, aiAnalysisManager: aiAnalysisManager
+            , matchDetailVM: matchDetailVM
+            , aiAnalysisManager: container.makeAIAnalysisManager()
             , onTeamEvent: handleTeamEvent
             , loadAction: loadDataIfNeeded)
     }
@@ -127,14 +115,7 @@ struct MatchesByHeadToHeadView: View {
     @EnvironmentObject var teamVM: TeamViewModel
     @EnvironmentObject var router: FootballDtRouter
     @EnvironmentObject var matchDetailVM: MatchDetailViewModel
-    
-    @StateObject private var aiAnalysisManager: MatchAIAnalysisManager
-    
-    init() {
-        // Tạo ngay trong StateObject để chỉ chạy một lần, không phải mỗi lần dựng view
-        _aiAnalysisManager = StateObject(
-            wrappedValue: MatchAIAnalysisManager(aiCoordinator: AIAnalysisCoordinator()))
-    }
+    @EnvironmentObject var container: AppDependencyContainer
     
     var body: some View {
         VStack {
@@ -143,7 +124,7 @@ struct MatchesByHeadToHeadView: View {
                 , teamVM: teamVM
                 , router: router
                 , matchDetailVM: matchDetailVM
-                , aiAnalysisManager: aiAnalysisManager
+                , aiAnalysisManager: container.makeAIAnalysisManager()
                 , kindMatchView: .NoneAction
                 , onTeamEvent: { _ in }
                 , loadAction: loadDataIfNeeded)

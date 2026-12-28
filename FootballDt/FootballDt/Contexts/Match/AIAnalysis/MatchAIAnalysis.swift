@@ -10,6 +10,7 @@ import AIManageKit
 
 protocol MatchAIAnalysis: AnyObject {
     var aiCoordinator: AIAnalysisCoordinator { get }
+    var fetchMatchesByHeadToHeadUseCase: FetchMatchesByHeadToHeadUseCase { get }
     // State management
     var showAnalysisView: Bool { get set }
     var selectedMatchForAnalysis: Match? { get set }
@@ -49,9 +50,7 @@ extension MatchAIAnalysis {
         
         Task { @MainActor in
             do {
-                let matchAPIService = MatchAPIService()
-                let useCase = FetchMatchesByHeadToHeadUseCase(repository: matchAPIService)
-                let headToHead = try await useCase.execute(by: match.id, and: nil)
+                let headToHead = try await fetchMatchesByHeadToHeadUseCase.execute(by: match.id, and: nil)
                 
                 print("load matchesByHeadToHead encounters.count: ", headToHead.matches?.count ?? 0)
                 
@@ -101,6 +100,7 @@ extension MatchAIAnalysis {
 
 class MatchAIAnalysisManager: ObservableObject, MatchAIAnalysis {
     let aiCoordinator: AIAnalysisCoordinator
+    let fetchMatchesByHeadToHeadUseCase: FetchMatchesByHeadToHeadUseCase
     
     @Published var showAnalysisView = false
     @Published var selectedMatchForAnalysis: Match?
@@ -108,8 +108,12 @@ class MatchAIAnalysisManager: ObservableObject, MatchAIAnalysis {
     @Published var isLoadingEncounters = false
     @Published var showAIConfigSheet = false
     
-    init(aiCoordinator: AIAnalysisCoordinator) {
+    init(
+        aiCoordinator: AIAnalysisCoordinator
+        , fetchMatchesByHeadToHeadUseCase: FetchMatchesByHeadToHeadUseCase
+    ) {
         self.aiCoordinator = aiCoordinator
+        self.fetchMatchesByHeadToHeadUseCase = fetchMatchesByHeadToHeadUseCase
     }
 }
 

@@ -17,15 +17,10 @@ struct UnifiedAnalysisView: View {
     @State private var showAIConfigSheet = false
     @Environment(\.dismiss) var dismiss
     
-    init(match: Match, matchesByHeadToHead: MatchesByHeadToHead?, coordinator: AIAnalysisCoordinator? = nil) {
+    init(match: Match, matchesByHeadToHead: MatchesByHeadToHead?, coordinator: AIAnalysisCoordinator) {
         self.match = match
         self.matchesByHeadToHead = matchesByHeadToHead
-        
-        if let coordinator = coordinator {
-            _coordinator = StateObject(wrappedValue: coordinator)
-        } else {
-            _coordinator = StateObject(wrappedValue: AIAnalysisCoordinator())
-        }
+        _coordinator = StateObject(wrappedValue: coordinator)
     }
     
     var body: some View {

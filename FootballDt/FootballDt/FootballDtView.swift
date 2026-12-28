@@ -38,6 +38,7 @@ struct FootballDtView: View {
 extension View {
     func injectDependencies(_ container: AppDependencyContainer) -> some View {
         self
+            .environmentObject(container)
             .environmentObject(container.footballDtRouter)
             .environmentObject(container.listCompetitionVM)
             .environmentObject(container.leaderboardVM)
@@ -77,6 +78,7 @@ class AppDependencyContainer: ObservableObject {
     
     private lazy var fetchMatchesByCompetitionUseCase = FetchMatchesByCompetitionUseCase(repository: matchAPIService)
     private lazy var fetchMatchesByTeamUseCase = FetchMatchesByTeamUseCase(repository: matchAPIService)
+    private lazy var fetchMatchesByHeadToHeadUseCase = FetchMatchesByHeadToHeadUseCase(repository: matchAPIService)
     
     // MARK: ViewModel
     lazy var listCompetitionVM = ListCompetitionViewModel(getAllCompetitionUserCase: getAllCompetitionUserCase)
@@ -92,6 +94,22 @@ class AppDependencyContainer: ObservableObject {
     lazy var matchesByTeamVM = MatchesByTeamViewModel(fetchMatchesByTeamUseCase: fetchMatchesByTeamUseCase)
     
     lazy var matchDetailVM = MatchDetailViewModel()
+    
+    // MARK: Tạo riêng cho từng màn
+    
+    /// Mỗi lần mở chi tiết trận cần một ViewModel mới, vì nó chỉ giữ dữ liệu của trận đó
+    func makeMatchesByHeadToHeadVM() -> MatchesByHeadToHeadViewModel {
+        MatchesByHeadToHeadViewModel(
+            fetchMatchesByHeadToHeadUC: fetchMatchesByHeadToHeadUseCase
+            , getTeamDetailUserCase: getTeamDetailUserCase)
+    }
+    
+    /// Mỗi danh sách trận có phần AI riêng
+    func makeAIAnalysisManager() -> MatchAIAnalysisManager {
+        MatchAIAnalysisManager(
+            aiCoordinator: AIAnalysisCoordinator()
+            , fetchMatchesByHeadToHeadUseCase: fetchMatchesByHeadToHeadUseCase)
+    }
 }
 
 
