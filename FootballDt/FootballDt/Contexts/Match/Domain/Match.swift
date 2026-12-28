@@ -81,7 +81,7 @@ struct Match: Identifiable, Equatable, Sendable {
     }
     
     var isLive: Bool {
-        status == .inPlay || status == .paused
+        [.inPlay, .paused, .extraTime, .penaltyShootout].contains(status)
     }
     
     var isFinished: Bool {
@@ -183,6 +183,8 @@ enum MatchStatus: String, Codable, Sendable {
     case live = "LIVE"
     case inPlay = "IN_PLAY"
     case paused = "PAUSED"
+    case extraTime = "EXTRA_TIME"
+    case penaltyShootout = "PENALTY_SHOOTOUT"
     case cancelled = "CANCELLED"
     case suspended = "SUSPENDED"
     case awarded = "AWARDED"
@@ -192,6 +194,8 @@ enum MatchStatus: String, Codable, Sendable {
         case .scheduled, .timed: return "Sắp diễn ra"
         case .inPlay: return "Đang diễn ra"
         case .paused: return "Tạm dừng"
+        case .extraTime: return "Hiệp phụ"
+        case .penaltyShootout: return "Luân lưu"
         case .finished: return "Kết thúc"
         case .postponed: return "Hoãn"
         case .cancelled: return "Hủy"
@@ -204,7 +208,7 @@ enum MatchStatus: String, Codable, Sendable {
     var color: String {
         switch self {
         case .scheduled, .timed: return "blue"
-        case .inPlay, .paused: return "green"
+        case .inPlay, .paused, .extraTime, .penaltyShootout: return "green"
         case .finished: return "gray"
         case .postponed, .cancelled, .suspended: return "orange"
         case .awarded: return "purple"
@@ -214,7 +218,7 @@ enum MatchStatus: String, Codable, Sendable {
     
     var sortPriority: Int {
         switch self {
-        case .inPlay, .paused: return 0
+        case .inPlay, .paused, .extraTime, .penaltyShootout: return 0
         case .scheduled, .timed: return 1
         case .finished: return 2
         case .postponed, .suspended: return 3

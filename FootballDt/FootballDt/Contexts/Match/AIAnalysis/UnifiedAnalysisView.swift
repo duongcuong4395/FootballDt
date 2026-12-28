@@ -597,7 +597,7 @@ struct UnifiedAnalysisView: View {
     private func statusColor(_ status: String) -> Color {
         switch status {
         case "SCHEDULED", "TIMED": return .blue
-        case "IN_PLAY": return .green
+        case "IN_PLAY", "EXTRA_TIME", "PENALTY_SHOOTOUT": return .green
         case "FINISHED": return .gray
         default: return .orange
         }

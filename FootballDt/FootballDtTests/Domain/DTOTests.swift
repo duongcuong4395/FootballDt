@@ -62,20 +62,22 @@ struct DTOTests {
     
     // Danh sách theo https://docs.football-data.org/general/v4/lookup_tables.html
     @Test("Đọc được các trạng thái trận của API", arguments: [
-        "SCHEDULED", "TIMED", "IN_PLAY", "PAUSED", "FINISHED", "SUSPENDED", "POSTPONED", "CANCELLED", "AWARDED"
+        "SCHEDULED", "TIMED", "IN_PLAY", "PAUSED", "EXTRA_TIME", "PENALTY_SHOOTOUT", "FINISHED", "SUSPENDED", "POSTPONED", "CANCELLED", "AWARDED"
     ])
     func matchStatus(status: String) throws {
         #expect(try decode(MatchDTO.self, Samples.matchJSON(status: status)).status.rawValue == status)
     }
     
-    /// Lỗi đã biết: một trận đá hiệp phụ hoặc luân lưu làm cả danh sách trận không đọc được.
-    /// Khi sửa xong, test này sẽ báo để bỏ `withKnownIssue`.
-    @Test("Trạng thái hiệp phụ và luân lưu", arguments: ["EXTRA_TIME", "PENALTY_SHOOTOUT"])
-    func extraTimeStatus(status: String) {
-        withKnownIssue("MatchStatus chưa có trạng thái này") {
-            let json = #"{"matches": [\#(Samples.matchJSON(id: 1)), \#(Samples.matchJSON(id: 2, status: status))]}"#
-            let response = try decode(MatchesByCompetitionAPIResponse.self, json)
-            #expect(response.matches.count == 2)
-        }
+    @Test("Trận đang đá hiệp phụ hoặc luân lưu không làm hỏng cả danh sách", arguments: ["EXTRA_TIME", "PENALTY_SHOOTOUT"])
+    func extraTimeStatus(status: String) throws {
+        let json = #"{"matches": [\#(Samples.matchJSON(id: 1)), \#(Samples.matchJSON(id: 2, status: status, home: 1, away: 1))]}"#
+        let matches = try decode(MatchesByCompetitionAPIResponse.self, json).toDomain().matches
+        
+        #expect(matches.count == 2)
+        let match = try #require(matches.first { $0.id == 2 })
+        #expect(match.isLive)
+        #expect(match.hasScore)
+        #expect(!match.isUpcoming)
+        #expect(!match.isFinished)
     }
 }
