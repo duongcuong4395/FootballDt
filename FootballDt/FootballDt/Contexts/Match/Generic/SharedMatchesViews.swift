@@ -44,13 +44,13 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
             switch viewModel.state {
             case .idle:
                 Color.clear.onAppear {
-                    print("📱 View appeared - loading...")
+                    debugLog("📱 View appeared - loading...")
                     loadAction()
                 }
                 
             case .loading(previous: _):
                 ProgressView("Loading matches...")
-                      .onAppear { print("⏳ Loading state") }
+                      .onAppear { debugLog("⏳ Loading state") }
                 
             case .success(let matches):
                 MatchesSuccessView(
@@ -81,14 +81,14 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
                         aiAnalysisManager.loadingOverlay
                     }
                 }
-                .onAppear { print("✅ Success with \(matches.count) matches") }
+                .onAppear { debugLog("✅ Success with \(matches.count) matches") }
                 
             case .failure(let error, previous: _):
                 ErrorView(error: error.localizedDescription) {
                     // Về idle, nhánh .idle ở trên sẽ gọi loadAction()
                     viewModel.reset()
                 }
-                .onAppear { print("❌ Error: \(error.localizedDescription)") }
+                .onAppear { debugLog("❌ Error: \(error.localizedDescription)") }
 
             }
         }
@@ -106,7 +106,7 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
         case .analysis(let match):
             //Task { try await aiAnalysisManager.aiCoordinator.aiManager.deleteAPIKey() }
             
-            print("AI Analysis Match", match.homeTeam.name ?? "", match.awayTeam.name ?? "")
+            debugLog("AI Analysis Match \(match.homeTeam.name ?? "") \(match.awayTeam.name ?? "")")
             aiAnalysisManager.handleAnalysisRequest(for: match)
             
         case .toggleNotify(let match):

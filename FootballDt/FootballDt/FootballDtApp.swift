@@ -8,6 +8,7 @@
 import SwiftUI
 import SDWebImageSVGCoder
 import SDWebImage
+import Networking
 
 @main
 struct FootballDtApp: App {
@@ -17,6 +18,11 @@ struct FootballDtApp: App {
     
     init() {
         SDImageCodersManager.shared.addCoder(SDImageSVGCoder.shared)
+        
+        #if !DEBUG
+        // NetworkLogger mặc định in mọi request, bản Release thì tắt hẳn
+        NetworkLogger.shared.isEnabled = false
+        #endif
     }
     
     var body: some Scene {

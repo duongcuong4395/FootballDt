@@ -52,14 +52,14 @@ extension MatchAIAnalysis {
             do {
                 let headToHead = try await fetchMatchesByHeadToHeadUseCase.execute(by: match.id, and: nil)
                 
-                print("load matchesByHeadToHead encounters.count: ", headToHead.matches?.count ?? 0)
+                debugLog("load matchesByHeadToHead encounters.count: \(headToHead.matches?.count ?? 0)")
                 
                 matchesByHeadToHead = headToHead
                 isLoadingEncounters = false
                 showAnalysisView = true
                 
             } catch {
-                print("Error loading matches By Head To Head: \(error)")
+                debugLog("Error loading matches By Head To Head: \(error)")
                 
                 matchesByHeadToHead = nil
                 isLoadingEncounters = false

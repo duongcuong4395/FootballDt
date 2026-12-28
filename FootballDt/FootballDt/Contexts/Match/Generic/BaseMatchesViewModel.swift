@@ -62,8 +62,8 @@ class BaseMatchesViewModel: StateStore<Match> {
             }
             guard loadID == currentLoadID else { return }
             
-            print("✅ Fetched \(data.matches.count) matches")
-            print("📊 Competitions: \(data.matchesByCompetition.count)")
+            debugLog("✅ Fetched \(data.matches.count) matches")
+            debugLog("📊 Competitions: \(data.matchesByCompetition.count)")
             
             // Update metadata
             resultSet = data.resultSet
@@ -73,7 +73,7 @@ class BaseMatchesViewModel: StateStore<Match> {
                 selectedCompetitionIndex = 0
             }
             setState(.success(data.matches))
-            print("🎯 State updated")
+            debugLog("🎯 State updated")
         } catch {
             guard loadID == currentLoadID else { return }
             setState(.failure(.unknown(error.localizedDescription), previous: nil))
