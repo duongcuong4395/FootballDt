@@ -68,8 +68,8 @@ struct TeamDetailGeneralView: View {
             ProgressView("Loading team...")
         case .success(let team):
             TeamDetailView(team: team)
-        case .failure(let error):
-            ErrorView(error: error) {
+        case .failure(let error, _):
+            ErrorView(error: error.localizedDescription) {
                 teamVM.retry()
             }
         }

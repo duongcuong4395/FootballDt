@@ -24,8 +24,8 @@ struct Head2HeadDetailView: View {
                 TeamDetailByMatch(team: teams.home)
                 TeamDetailByMatch(team: teams.away)
             }
-        case .failure(let error):
-            ErrorView(error: error) { loadTeams() }
+        case .failure(let error, _):
+            ErrorView(error: error.localizedDescription) { loadTeams() }
         }
     }
     

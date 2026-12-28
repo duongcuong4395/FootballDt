@@ -15,7 +15,7 @@ import SwiftUI
      
      var body: some View {
          Group {
-             switch leaderboardVM.leaderboardStatus {
+             switch leaderboardVM.state {
              case .idle:
                  Color.clear
                      .onAppear {
@@ -25,8 +25,8 @@ import SwiftUI
                  ProgressView("Loading leaderboard...")
              case .success(let data):
                  GetContentView(rankings: data.rankings)
-             case .failure(let error):
-                 ErrorView(error: error) {
+             case .failure(let error, _):
+                 ErrorView(error: error.localizedDescription) {
                      loadData()
                  }
              }
@@ -62,16 +62,16 @@ import SwiftUI
      }
      
      func loadDataIfNeeded() {
-         guard case .idle = leaderboardVM.leaderboardStatus else { return }
+         guard leaderboardVM.state.isIdle else { return }
          loadData()
      }
      
      /// Tải bất kể trạng thái hiện tại, dùng cho Retry
      private func loadData() {
-         guard case .success(data: let competition) = listCompetitionVM.competitionSelected else { return }
+         guard case .success(let competition) = listCompetitionVM.competitionSelected else { return }
          
          Task {
-             await leaderboardVM.getLeaderboard(by: competition.code ?? "", and: nil)
+             await leaderboardVM.load(competitionCode: competition.code ?? "")
          }
      }
  }

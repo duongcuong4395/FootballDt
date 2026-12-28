@@ -32,7 +32,7 @@ struct MatchesByCompetitionView: View {
     }
     
     private func loadDataIfNeeded() {
-        guard case .success(data: let competition) = listCompetitionVM.competitionSelected else { return }
+        guard case .success(let competition) = listCompetitionVM.competitionSelected else { return }
         
         if case .idle = matchesByCompetitionVM.state {
             Task {

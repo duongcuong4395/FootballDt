@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import StateManagementKit
 
 struct CompetitionModel {
     var code: String
@@ -50,8 +51,8 @@ var availableCompetitionCodes: [String] =  availablecompetitions.map{ $0.code }
 
 @MainActor
 class ListCompetitionViewModel: ObservableObject {
-    @Published var listCompetitionStatus: ModelsStatus<[Competition]> = .idle
-    @Published var competitionSelected: ModelsStatus<Competition> = .idle
+    @Published var listCompetitionStatus: AsyncState<[Competition]> = .idle
+    @Published var competitionSelected: AsyncState<Competition> = .idle
     
     // MARK: UserCase
     private var getAllCompetitionUserCase: GetAllCompetitionUserCase
@@ -66,7 +67,7 @@ class ListCompetitionViewModel: ObservableObject {
     
     func getAllCompetition() async {
         guard !listCompetitionStatus.isLoading else { return }
-        listCompetitionStatus = .loading
+        listCompetitionStatus = .loading(previous: nil)
         
         do {
             let data: [Competition] = try await getAllCompetitionUserCase.execute()
@@ -75,14 +76,14 @@ class ListCompetitionViewModel: ObservableObject {
                 availableCompetitionCodes.contains($0.code ?? "")
             }
             
-            listCompetitionStatus = .success(data: dt)
+            listCompetitionStatus = .success(dt)
         } catch {
-            listCompetitionStatus = .failure(error: error.localizedDescription)
+            listCompetitionStatus = .failure(.unknown(error.localizedDescription))
         }
     }
     
     func setCompetition(_ competition: Competition) {
-        self.competitionSelected = .success(data: competition)
+        self.competitionSelected = .success(competition)
         
 
     }

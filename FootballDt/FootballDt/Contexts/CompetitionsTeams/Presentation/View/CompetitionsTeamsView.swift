@@ -15,7 +15,7 @@ struct CompetitionTeamsView: View {
     var body: some View {
         VStack {
 
-            switch competitionsTeamsVM.competitionsTeamsStatus {
+            switch competitionsTeamsVM.state {
             case .idle:
                 Color.clear.onAppear{ loadDataIfNeeded() }
             case .loading:
@@ -27,9 +27,8 @@ struct CompetitionTeamsView: View {
                 } else {
                     EmptyStateView(message: "No teams found")
                 }
-            case .failure(let error):
-                //Text("TeamsView failure \(error)")
-                ErrorView(error: error) {
+            case .failure(let error, _):
+                ErrorView(error: error.localizedDescription) {
                     loadData()
                 }
             }
@@ -39,16 +38,16 @@ struct CompetitionTeamsView: View {
     }
     
     private func loadDataIfNeeded() {
-        guard case .idle = competitionsTeamsVM.competitionsTeamsStatus else { return }
+        guard competitionsTeamsVM.state.isIdle else { return }
         loadData()
     }
     
     /// Tải bất kể trạng thái hiện tại, dùng cho Retry
     private func loadData() {
-        guard case .success(data: let competition) = listCompetitionVM.competitionSelected else { return }
+        guard case .success(let competition) = listCompetitionVM.competitionSelected else { return }
         
         Task {
-            await competitionsTeamsVM.getCompetitionsTeams(by: competition.code ?? "", and: nil)
+            await competitionsTeamsVM.load(competitionCode: competition.code ?? "")
         }
     }
 }

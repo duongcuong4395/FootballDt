@@ -6,11 +6,12 @@
 //
 
 import SwiftUI
+import StateManagementKit
 
 
 @MainActor
 class TeamViewModel: ObservableObject {
-    @Published private(set) var teamStatus: ModelsStatus<Team> = .idle
+    @Published private(set) var teamStatus: AsyncState<Team> = .idle
     
     /// Đội đang mở. Có ngay khi bấm, nên header và tab trận không phải chờ tải chi tiết.
     @Published private(set) var selectedTeam: Team?
@@ -29,20 +30,20 @@ class TeamViewModel: ObservableObject {
         selectedTeam = team
         
         guard let teamID = team.id else {
-            teamStatus = .failure(error: "This team is not available.")
+            teamStatus = .failure(.unknown("This team is not available."))
             return
         }
         
-        teamStatus = .loading
+        teamStatus = .loading(previous: nil)
         loadTask = Task {
             do {
                 let detail = try await getTeamDetailUserCase.execute(by: teamID)
                 guard !Task.isCancelled else { return }
                 selectedTeam = detail
-                teamStatus = .success(data: detail)
+                teamStatus = .success(detail)
             } catch {
                 guard !Task.isCancelled else { return }
-                teamStatus = .failure(error: error.localizedDescription)
+                teamStatus = .failure(.unknown(error.localizedDescription))
             }
         }
     }
@@ -56,7 +57,7 @@ class TeamViewModel: ObservableObject {
     func setTeam(by team: Team) {
         loadTask?.cancel()
         selectedTeam = team
-        teamStatus = .success(data: team)
+        teamStatus = .success(team)
     }
     
     func resetAll() {

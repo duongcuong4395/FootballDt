@@ -28,7 +28,7 @@ struct CompetitionDetailRouteHeaderView: View {
     @EnvironmentObject var competitionsScorersVM: CompetitionsScorersViewModel
     
     var body: some View {
-        if case .success(data: let competition) = listCompetitionVM.competitionSelected {
+        if case .success(let competition) = listCompetitionVM.competitionSelected {
             RouteHeaderView(
                 backRouteAction: backRoute
                 , contentView: CompetitionItemView(competition: competition, imageSize: 4, isCompact: true)

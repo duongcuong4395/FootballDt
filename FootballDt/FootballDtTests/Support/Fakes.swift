@@ -20,6 +20,24 @@ struct FakeLeaderboardRepository: LeaderboardRepository {
     }
 }
 
+struct FakeCompetitionsTeamsRepository: CompetitionsTeamsRepository {
+    let gate: Gate<String, CompetitionsTeams>
+    
+    func getCompetitionsTeams(by competitionCode: String, and season: String?) async throws -> CompetitionsTeams {
+        try await gate.wait(for: competitionCode)
+    }
+}
+
+struct FakeCompetitionsScorersRepository: CompetitionsScorersRepository {
+    let gate: Gate<String, CompetitionsScorers>
+    var onFilter: (Filters?) -> Void = { _ in }
+    
+    func getCompetitionsScorers(by competitionCode: String, and filter: Filters?) async throws -> CompetitionsScorers {
+        onFilter(filter)
+        return try await gate.wait(for: competitionCode)
+    }
+}
+
 struct FakeTeamRepository: TeamRepository {
     let gate: Gate<Int, Team>
     

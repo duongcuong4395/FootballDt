@@ -115,7 +115,7 @@ class MatchesByHeadToHeadViewModel: BaseMatchesViewModel {
     private let getTeamDetailUserCase: GetTeamDetailUserCase
     
     /// Chi tiết hai đội của trận, dùng cho tab Information
-    @Published private(set) var teamsStatus: ModelsStatus<(home: Team, away: Team)> = .idle
+    @Published private(set) var teamsStatus: AsyncState<(home: Team, away: Team)> = .idle
     
     init(
         fetchMatchesByHeadToHeadUC: FetchMatchesByHeadToHeadUseCase
@@ -129,17 +129,17 @@ class MatchesByHeadToHeadViewModel: BaseMatchesViewModel {
         guard !teamsStatus.isLoading else { return }
         
         guard let homeTeamID = match.homeTeam.id, let awayTeamID = match.awayTeam.id else {
-            teamsStatus = .failure(error: "The teams for this match are not confirmed yet.")
+            teamsStatus = .failure(.unknown("The teams for this match are not confirmed yet."))
             return
         }
         
-        teamsStatus = .loading
+        teamsStatus = .loading(previous: nil)
         do {
             async let home = getTeamDetailUserCase.execute(by: homeTeamID)
             async let away = getTeamDetailUserCase.execute(by: awayTeamID)
-            teamsStatus = .success(data: (home: try await home, away: try await away))
+            teamsStatus = .success((home: try await home, away: try await away))
         } catch {
-            teamsStatus = .failure(error: error.localizedDescription)
+            teamsStatus = .failure(.unknown(error.localizedDescription))
         }
     }
     

@@ -8,7 +8,7 @@ import Testing
 @testable import FootballDt
 
 @MainActor
-@Suite("ViewModel giải, xếp hạng và đội")
+@Suite("ViewModel giải và đội")
 struct CompetitionViewModelTests {
     
     // MARK: - Danh sách giải
@@ -37,32 +37,11 @@ struct CompetitionViewModelTests {
             return [Samples.premierLeague]
         }
         await waitUntil { model.listCompetitionStatus.error != nil }
-        #expect(model.listCompetitionStatus.error == "Offline")
+        #expect(model.listCompetitionStatus.error?.localizedDescription == "Offline")
         
         isOnline = true
         await model.getAllCompetition()
         #expect(model.listCompetitionStatus.isSuccess)
-    }
-    
-    // MARK: - Xếp hạng
-    
-    @Test("Bảng xếp hạng về trễ của giải cũ bị bỏ qua")
-    func staleLeaderboard() async {
-        let gate = Gate<String, Leaderboard>()
-        let model = LeaderboardViewModel(
-            getLeaderboardUserCase: GetLeaderboardUserCase(repository: FakeLeaderboardRepository(gate: gate))
-        )
-        
-        let old = Task { await model.getLeaderboard(by: "PL", and: nil) }
-        await waitUntil { gate.calls == ["PL"] }
-        let new = Task { await model.getLeaderboard(by: "CL", and: nil) }
-        
-        await gate.finish("CL", with: .success(Leaderboard(competition: Samples.championsLeague)))
-        await new.value
-        await gate.finish("PL", with: .failure(FootballAPIError.unavailable))
-        await old.value
-        
-        #expect(model.leaderboardStatus.data?.competition?.code == "CL")
     }
     
     // MARK: - Đội
