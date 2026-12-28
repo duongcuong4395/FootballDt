@@ -15,6 +15,7 @@ struct UnifiedAnalysisView: View {
     let matchesByHeadToHead: MatchesByHeadToHead?
     
     @StateObject private var coordinator: AIAnalysisCoordinator
+    @State private var showAIConfigSheet = false
     @Environment(\.dismiss) var dismiss
     
     init(match: Match, matchesByHeadToHead: MatchesByHeadToHead?, coordinator: AIAnalysisCoordinator? = nil) {
@@ -55,8 +56,14 @@ struct UnifiedAnalysisView: View {
                 }
             }
         }
+        .sheet(isPresented: $showAIConfigSheet, onDismiss: startAnalysis) {
+            AIConfigurationSheet(coordinator: coordinator)
+        }
         .onAppear {
             startAnalysis()
+        }
+        .onDisappear {
+            coordinator.cancelAnalysis()
         }
     }
     
@@ -289,7 +296,7 @@ struct UnifiedAnalysisView: View {
                                 set: { _ in }
                             ),
                             configuration: MarkdownConfiguration(
-                                typingSpeed: .fast,
+                                typingSpeed: .veryFast,
                                 showIndicators: false,
                                 enableAutoScroll: true,
                                 theme: MarkdownTheme(
@@ -349,9 +356,9 @@ struct UnifiedAnalysisView: View {
                         text: .constant(result.markdown),
                         isTypingComplete: .constant(true),
                         configuration: MarkdownConfiguration(
-                            typingSpeed: .veryFast,
                             showIndicators: false,
                             enableAutoScroll: false,
+                            enableTyping: false,
                             theme: .default
                         )
                     )
@@ -574,14 +581,11 @@ struct UnifiedAnalysisView: View {
     // MARK: - Actions
     
     private func startAnalysis() {
-        Task {
-            await coordinator.analyzeMatch(match, matchesByHeadToHead: matchesByHeadToHead)
-        }
+        coordinator.startAnalysis(match, matchesByHeadToHead: matchesByHeadToHead)
     }
     
     private func showConfigurationSheet() {
-        // TODO: Show configuration sheet
-        // You can present AIConfigurationView here
+        showAIConfigSheet = true
     }
     
     private func shareAnalysis() {

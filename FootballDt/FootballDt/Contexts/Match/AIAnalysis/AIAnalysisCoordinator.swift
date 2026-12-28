@@ -9,6 +9,21 @@ import Foundation
 import Observation
 import AIManageKit
 
+/// Lưu model AI đã chọn để mọi màn và lần mở app sau dùng chung
+enum AIModelStore {
+    private static let key = "ai_selected_model"
+    
+    static func load() -> AIModelType? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(AIModelType.self, from: data)
+    }
+    
+    static func save(_ model: AIModelType) {
+        guard let data = try? JSONEncoder().encode(model) else { return }
+        UserDefaults.standard.set(data, forKey: key)
+    }
+}
+
 //@available(iOS 17.0, *)
 class AIAnalysisCoordinator: ObservableObject {
     
@@ -31,6 +46,9 @@ class AIAnalysisCoordinator: ObservableObject {
     @Published private(set) var streamedMarkdown: String = ""
     @Published private(set) var isStreamComplete: Bool = false
     
+    /// Phiên phân tích đang chạy, giữ lại để hủy được
+    private var analysisTask: Task<Void, Never>?
+    
     // MARK: - Initialization
     init(aiManager: AIManager) {
         self.aiManager = aiManager
@@ -40,7 +58,7 @@ class AIAnalysisCoordinator: ObservableObject {
         let manager = AIManager(
             useKeychain: true,
             configuration: AIConfiguration(
-                model: .gemini25FlashLite,
+                model: AIModelStore.load() ?? .gemini25FlashLite,
                 temperature: 0.7,
                 maxOutputTokens: 4096,
                 timeout: 60,
@@ -48,6 +66,26 @@ class AIAnalysisCoordinator: ObservableObject {
             )
         )
         self.init(aiManager: manager)
+    }
+    
+    // MARK: - Session Control
+    
+    /// Bắt đầu phiên phân tích mới, hủy phiên cũ nếu còn chạy
+    @MainActor
+    func startAnalysis(_ match: Match, matchesByHeadToHead: MatchesByHeadToHead? = nil) {
+        cancelAnalysis()
+        analysisTask = Task { [weak self] in
+            await self?.analyzeMatch(match, matchesByHeadToHead: matchesByHeadToHead)
+        }
+    }
+    
+    /// Hủy phiên đang chạy và đưa state về ban đầu.
+    /// App ngừng nhận stream, nhưng request Gemini bên trong AIManageKit chưa được package hủy.
+    @MainActor
+    func cancelAnalysis() {
+        analysisTask?.cancel()
+        analysisTask = nil
+        reset()
     }
     
     // MARK: - Main Analysis Flow
@@ -64,6 +102,7 @@ class AIAnalysisCoordinator: ObservableObject {
         
         // Step 2: Prepare Analysis
         await prepareAnalysis()
+        guard !Task.isCancelled else { return }
         
         // Step 3: Execute Analysis với Streaming
         await executeStreamingAnalysis(match: match, matchesByHeadToHead: matchesByHeadToHead)
@@ -150,6 +189,7 @@ class AIAnalysisCoordinator: ObservableObject {
         
         // Reset state
         await MainActor.run {
+            guard !Task.isCancelled else { return }
             self.streamedMarkdown = ""
             self.isStreamComplete = false
         }
@@ -177,7 +217,7 @@ class AIAnalysisCoordinator: ObservableObject {
             let stream = try await aiManager.sendStreamingRequest(
                 prompt: prompt,
                 configuration: AIConfiguration(
-                    model: aiManager.configuration.model,
+                    model: AIModelStore.load() ?? aiManager.configuration.model,
                     temperature: 0.7,
                     maxOutputTokens: 4096,
                     timeout: 90,
@@ -193,6 +233,7 @@ class AIAnalysisCoordinator: ObservableObject {
                 markdown += chunk
                 
                 await MainActor.run {
+                    guard !Task.isCancelled else { return }
                     self.streamedMarkdown = markdown
                 }
                 
@@ -201,8 +242,12 @@ class AIAnalysisCoordinator: ObservableObject {
                 await setState(.analyzing(progress: progress))
             }
             
+            // Khi task bị hủy, vòng lặp trên kết thúc bình thường nên phải kiểm tra lại
+            guard !Task.isCancelled else { return }
+            
             // Complete
             await MainActor.run {
+                guard !Task.isCancelled else { return }
                 self.isStreamComplete = true
             }
             
@@ -210,7 +255,7 @@ class AIAnalysisCoordinator: ObservableObject {
                 match: match,
                 markdown: markdown,
                 analyzedAt: Date(),
-                prediction: extractPrediction(from: markdown),
+                prediction: extractPrediction(from: markdown, match: match),
                 confidence: extractConfidence(from: markdown)
             )
             
@@ -416,8 +461,8 @@ class AIAnalysisCoordinator: ObservableObject {
         
         #### Kết Quả Dự Đoán:
         - **Kết quả:** [Đội nhà thắng / Hòa / Đội khách thắng]
-        - **Tỷ số dự đoán:** [X-Y]
-        - **Độ tin cậy:** [Cao / Trung Bình / Thấp]
+        - **Tỷ số dự đoán:** [X-Y, số bàn của đội nhà đứng trước, không ghi tên đội]
+        - **Độ tin cậy:** [chỉ chọn một: Cao / Trung Bình / Thấp]
         
         #### Lý Do:
         [Giải thích chi tiết dựa trên các yếu tố phân tích]
@@ -484,72 +529,37 @@ class AIAnalysisCoordinator: ObservableObject {
     
     // MARK: - Parsing Helpers
     
-    private func extractPrediction(from markdown: String) -> MatchPrediction? {
-        let lowercased = markdown.lowercased()
-        
-        // Try to find score prediction
-        let patterns = [
-            #"tỷ\s*số\s*dự\s*đoán[:\s]*(\d+)\s*[-–]\s*(\d+)"#,
-            #"dự\s*đoán[:\s]*(\d+)\s*[-–]\s*(\d+)"#,
-            #"kết\s*quả[:\s]*(\d+)\s*[-–]\s*(\d+)"#
-        ]
-        
-        for pattern in patterns {
-            if let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-               let match = regex.firstMatch(in: markdown, range: NSRange(markdown.startIndex..., in: markdown)),
-               let homeRange = Range(match.range(at: 1), in: markdown),
-               let awayRange = Range(match.range(at: 2), in: markdown) {
-                let homeScore = Int(markdown[homeRange]) ?? 0
-                let awayScore = Int(markdown[awayRange]) ?? 0
-                
-                let outcome: MatchOutcome
-                if homeScore > awayScore {
-                    outcome = .homeWin
-                } else if homeScore < awayScore {
-                    outcome = .awayWin
-                } else {
-                    outcome = .draw
-                }
-                
-                return MatchPrediction(
-                    outcome: outcome,
-                    predictedScore: (home: homeScore, away: awayScore)
-                )
-            }
-        }
-        
-        // Fallback: determine from text
-        if lowercased.contains("đội nhà thắng") || lowercased.contains("chiến thắng của đội nhà") {
-            return MatchPrediction(outcome: .homeWin, predictedScore: nil)
-        } else if lowercased.contains("đội khách thắng") || lowercased.contains("chiến thắng của đội khách") {
-            return MatchPrediction(outcome: .awayWin, predictedScore: nil)
-        } else if lowercased.contains("hòa") || lowercased.contains("hai đội hòa") {
-            return MatchPrediction(outcome: .draw, predictedScore: nil)
-        }
-        
-        return nil
+    private func extractPrediction(from markdown: String, match: Match) -> MatchPrediction? {
+        MatchForecastParser(
+            homeNames: [match.homeTeam.name, match.homeTeam.shortName].compactMap { $0 },
+            awayNames: [match.awayTeam.name, match.awayTeam.shortName].compactMap { $0 }
+        )
+        .prediction(from: markdown)
     }
     
     private func extractConfidence(from markdown: String) -> ConfidenceLevel {
-        let lowercased = markdown.lowercased()
+        // Cho phép markdown xen giữa, ví dụ "**Độ tin cậy:** Cao"
+        let pattern = #"tin\s*cậy[:\s*_\[]*(cao|trung\s*bình|thấp)"#
         
-        if lowercased.contains("độ tin cậy: cao") ||
-           lowercased.contains("độ tin cậy cao") ||
-           lowercased.contains("tin cậy: cao") {
-            return .high
-        } else if lowercased.contains("độ tin cậy: thấp") ||
-                  lowercased.contains("độ tin cậy thấp") ||
-                  lowercased.contains("tin cậy: thấp") {
-            return .low
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+              let match = regex.firstMatch(in: markdown, range: NSRange(markdown.startIndex..., in: markdown)),
+              let levelRange = Range(match.range(at: 1), in: markdown) else {
+            return .medium
         }
         
-        return .medium
+        switch markdown[levelRange].lowercased() {
+        case "cao": return .high
+        case "thấp": return .low
+        default: return .medium
+        }
     }
     
     // MARK: - State Management
     
     private func setState(_ newState: CoordinatorState) async {
         await MainActor.run {
+            // Phiên đã hủy không được ghi đè state của phiên mới
+            guard !Task.isCancelled else { return }
             self.state = newState
         }
     }
@@ -570,6 +580,13 @@ class AIAnalysisCoordinator: ObservableObject {
     
     func switchModel(_ model: AIModelType) {
         aiManager.switchModel(model)
+    }
+    
+    /// Mỗi màn có coordinator riêng, nên lấy lại model có thể đã được đổi ở màn khác
+    func restoreSavedModel() {
+        guard let saved = AIModelStore.load(),
+              saved != aiManager.configuration.model else { return }
+        switchModel(saved)
     }
 }
 

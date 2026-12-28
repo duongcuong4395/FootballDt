@@ -351,6 +351,13 @@ struct AIConfigurationSheet: View {
                 }
             }
         }
+        .onAppear {
+            coordinator.restoreSavedModel()
+        }
+        // AIModelPickerView đổi model thẳng trên aiManager nên lưu theo thay đổi ở đây
+        .onChange(of: coordinator.aiManager.configuration.model) { _, model in
+            AIModelStore.save(model)
+        }
     }
     
     // MARK: - Properties
