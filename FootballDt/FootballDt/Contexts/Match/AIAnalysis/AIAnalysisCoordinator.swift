@@ -231,7 +231,7 @@ class AIAnalysisCoordinator: ObservableObject {
                 totalChunks += 1
                 markdown += chunk
                 
-                await MainActor.run {
+                await MainActor.run { [markdown] in
                     guard !Task.isCancelled else { return }
                     self.streamedMarkdown = markdown
                 }
