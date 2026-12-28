@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/duongcuong4395/MyPackage.git",
       "state" : {
-        "revision" : "eff0cd4f84c7f8d9bb7d469c9262431baf311267",
-        "version" : "1.0.0"
+        "revision" : "41d66a136694196adf98b3e5378f9b76fd4ca42a",
+        "version" : "1.1.0"
       }
     },
     {

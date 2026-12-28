@@ -78,8 +78,7 @@ class AIAnalysisCoordinator: ObservableObject {
         }
     }
     
-    /// Hủy phiên đang chạy và đưa state về ban đầu.
-    /// App ngừng nhận stream, nhưng request Gemini bên trong AIManageKit chưa được package hủy.
+    /// Hủy phiên đang chạy, dừng luôn request Gemini, và đưa state về ban đầu.
     @MainActor
     func cancelAnalysis() {
         analysisTask?.cancel()
@@ -616,10 +615,28 @@ enum AIAnalysisError: LocalizedError {
         switch self {
         case .configurationRequired(let reason):
             return reason
+        case .aiServiceError(.rateLimitExceeded):
+            // Gemini tính hạn mức riêng cho từng model
+            return "Rate limit exceeded. Please wait and try again, or choose another model in Configuration."
         case .aiServiceError(let error):
             return error.localizedDescription
         case .unknown(let message):
             return message
+        }
+    }
+    
+    /// Đổi key hoặc đổi model có thể hết lỗi
+    var canFixInConfiguration: Bool {
+        switch self {
+        case .configurationRequired:
+            return true
+        case .aiServiceError(let error):
+            switch error {
+            case .invalidAPIKey, .keyNotFound, .rateLimitExceeded, .requestFailed: return true
+            default: return false
+            }
+        case .unknown:
+            return false
         }
     }
 }

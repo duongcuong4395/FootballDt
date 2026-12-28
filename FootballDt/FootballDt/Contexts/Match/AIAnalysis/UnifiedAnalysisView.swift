@@ -419,7 +419,7 @@ struct UnifiedAnalysisView: View {
                     .cornerRadius(10)
                 }
                 
-                if case .configurationRequired = error {
+                if error.canFixInConfiguration {
                     Button(action: showConfigurationSheet) {
                         HStack {
                             Image(systemName: "gearshape")
