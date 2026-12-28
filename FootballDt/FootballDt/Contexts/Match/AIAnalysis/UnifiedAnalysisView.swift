@@ -469,14 +469,11 @@ struct UnifiedAnalysisView: View {
             HStack(spacing: 20) {
                 // Home Team
                 VStack(spacing: 8) {
-                    AsyncImage(url: URL(string: match.homeTeam.crest ?? "")) { image in
-                        image.resizable()
-                            .aspectRatio(contentMode: .fit)
-                    } placeholder: {
-                        Image(systemName: "shield.fill")
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(width: 50, height: 50)
+                    RemoteImageView(
+                        urlString: match.homeTeam.crest ?? "",
+                        size: 50,
+                        fallbackSystemImage: "shield.fill"
+                    )
                     
                     Text(match.homeTeam.name ?? "")
                         .font(.subheadline)
@@ -502,14 +499,11 @@ struct UnifiedAnalysisView: View {
                 
                 // Away Team
                 VStack(spacing: 8) {
-                    AsyncImage(url: URL(string: match.awayTeam.crest ?? "")) { image in
-                        image.resizable()
-                            .aspectRatio(contentMode: .fit)
-                    } placeholder: {
-                        Image(systemName: "shield.fill")
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(width: 50, height: 50)
+                    RemoteImageView(
+                        urlString: match.awayTeam.crest ?? "",
+                        size: 50,
+                        fallbackSystemImage: "shield.fill"
+                    )
                     
                     Text(match.awayTeam.name ?? "")
                         .font(.subheadline)

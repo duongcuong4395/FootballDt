@@ -153,8 +153,6 @@ struct RankingsView: View {
     
 }
 
-import Kingfisher
-
 struct ItemRankView: View {
     let rank: Rank
     var hasColumns: Bool = false

@@ -11,7 +11,6 @@
 		FAC8C2752F0E0EA800AC5F7D /* StateManagementKit in Frameworks */ = {isa = PBXBuildFile; productRef = FAC8C2742F0E0EA800AC5F7D /* StateManagementKit */; };
 		FAEFAD1F2EFB929D00D38AEC /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD1E2EFB929D00D38AEC /* SDWebImageSwiftUI */; };
 		FAEFAD222EFB92AB00D38AEC /* SDWebImageSVGCoder in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD212EFB92AB00D38AEC /* SDWebImageSVGCoder */; };
-		FAEFAD252EFB92C000D38AEC /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD242EFB92C000D38AEC /* Kingfisher */; };
 		FAEFAD2A2EFB930000D38AEC /* GlassEffect in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD292EFB930000D38AEC /* GlassEffect */; };
 		FAEFAD2C2EFB930000D38AEC /* MarkdownTypingKit in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD2B2EFB930000D38AEC /* MarkdownTypingKit */; };
 		FAEFAD2E2EFB930000D38AEC /* NavigationRouter in Frameworks */ = {isa = PBXBuildFile; productRef = FAEFAD2D2EFB930000D38AEC /* NavigationRouter */; };
@@ -65,7 +64,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FAEFAD252EFB92C000D38AEC /* Kingfisher in Frameworks */,
 				FAEFAD2E2EFB930000D38AEC /* NavigationRouter in Frameworks */,
 				FAEFAD302EFB930000D38AEC /* Networking in Frameworks */,
 				FAEFAD1F2EFB929D00D38AEC /* SDWebImageSwiftUI in Frameworks */,
@@ -128,7 +126,6 @@
 			packageProductDependencies = (
 				FAEFAD1E2EFB929D00D38AEC /* SDWebImageSwiftUI */,
 				FAEFAD212EFB92AB00D38AEC /* SDWebImageSVGCoder */,
-				FAEFAD242EFB92C000D38AEC /* Kingfisher */,
 				FAEFAD292EFB930000D38AEC /* GlassEffect */,
 				FAEFAD2B2EFB930000D38AEC /* MarkdownTypingKit */,
 				FAEFAD2D2EFB930000D38AEC /* NavigationRouter */,
@@ -192,7 +189,6 @@
 			packageReferences = (
 				FAEFAD1D2EFB929D00D38AEC /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
 				FAEFAD202EFB92AB00D38AEC /* XCRemoteSwiftPackageReference "SDWebImageSVGCoder" */,
-				FAEFAD232EFB92C000D38AEC /* XCRemoteSwiftPackageReference "Kingfisher" */,
 				FAEFAD262EFB930000D38AEC /* XCRemoteSwiftPackageReference "MyPackage" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -542,14 +538,6 @@
 				minimumVersion = 1.8.0;
 			};
 		};
-		FAEFAD232EFB92C000D38AEC /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 8.6.2;
-			};
-		};
 		FAEFAD262EFB930000D38AEC /* XCRemoteSwiftPackageReference "MyPackage" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/duongcuong4395/MyPackage.git";
@@ -580,11 +568,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = FAEFAD202EFB92AB00D38AEC /* XCRemoteSwiftPackageReference "SDWebImageSVGCoder" */;
 			productName = SDWebImageSVGCoder;
-		};
-		FAEFAD242EFB92C000D38AEC /* Kingfisher */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = FAEFAD232EFB92C000D38AEC /* XCRemoteSwiftPackageReference "Kingfisher" */;
-			productName = Kingfisher;
 		};
 		FAEFAD292EFB930000D38AEC /* GlassEffect */ = {
 			isa = XCSwiftPackageProductDependency;

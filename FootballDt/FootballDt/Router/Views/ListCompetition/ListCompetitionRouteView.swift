@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SDWebImageSwiftUI
 
 struct ListCompetitionRouteView: View {
     @EnvironmentObject var listCompetitionVM: ListCompetitionViewModel

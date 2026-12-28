@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import Kingfisher
+import SDWebImageSwiftUI
 
 enum BackgroundStyle {
     case Gradient
@@ -31,10 +31,11 @@ extension BackgroundStyle {
             .ignoresSafeArea()
             
         case .URLImage(url: let url):
-            KFImage(URL(string: url))
-                .placeholder { progress in
-                    ProgressView()
-                }
+            WebImage(url: URL(string: url)) { image in
+                image
+            } placeholder: {
+                ProgressView()
+            }
                 .opacity(0.1)
                 .ignoresSafeArea(.all)
         }

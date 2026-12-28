@@ -6,77 +6,47 @@
 //
 
 import SwiftUI
-
-enum RemoteImageType {
-    case png
-    case svg
-    case unknown
-}
-
-enum RemoteImageResolver {
-
-    static func resolve(from urlString: String?) -> RemoteImageType {
-        guard let urlString,
-              let ext = URL(string: urlString)?.pathExtension.lowercased()
-        else { return .unknown }
-
-        switch ext {
-        case "png", "jpg", "jpeg", "webp":
-            return .png
-        case "svg":
-            return .svg
-        default:
-            return .unknown
-        }
-    }
-}
-
-import SwiftUI
-import Kingfisher
 import SDWebImageSwiftUI
 
+/// Ảnh tải từ mạng, dùng cho cả PNG/JPG/WebP và SVG.
+/// SDWebImage tự nhận định dạng từ dữ liệu; SVG cần `SDImageSVGCoder` đăng ký trong `FootballDtApp`.
 struct RemoteImageView: View {
 
     let urlString: String?
     let size: CGFloat
-
-    @State private var isLoading = true
+    
+    /// Biểu tượng hiện khi không có URL hợp lệ hoặc tải lỗi
+    var fallbackSystemImage: String = "photo"
     
     var body: some View {
-        if let urlString = urlString {
-            switch RemoteImageResolver.resolve(from: urlString) {
-
-            case .png:
-                KFImage(URL(string: urlString))
-                    .placeholder {
+        if let urlString {
+            WebImage(url: URL(string: urlString)) { phase in
+                switch phase {
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFit()
+                case .failure:
+                    fallback
+                case .empty:
+                    if URL(string: urlString) == nil {
+                        fallback
+                    } else {
                         ProgressView()
                     }
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-
-            case .svg:
-                WebImage(url: URL(string: urlString)) { image in
-                        image
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                    } placeholder: {
-                        ProgressView()
-                            .scaleEffect(0.7)
-                    }
-                    .indicator(.activity)
-                    .transition(.opacity)
-                    .frame(width: size, height: size)
-            case .unknown:
-                Image(systemName: "photo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-                    .foregroundColor(.gray)
+                }
             }
+            .frame(width: size, height: size)
         }
         else {
             Text("Not Found")
         }
+    }
+    
+    private var fallback: some View {
+        Image(systemName: fallbackSystemImage)
+            .resizable()
+            .scaledToFit()
+            .foregroundColor(.gray)
     }
 }
