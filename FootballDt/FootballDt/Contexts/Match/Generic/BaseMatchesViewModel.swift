@@ -57,8 +57,10 @@ class BaseMatchesViewModel: StateStore<Match> {
         setState(.loading(previous: nil))
         
         do {
-            let data = try await Task<Matches, Error>.retrying {
-                try await dataSource.fetchMatches()
+            let data = try await retryingTemporaryFailures {
+                // Đã sang giải hay đội khác thì không gọi lại nữa
+                guard loadID == currentLoadID else { throw CancellationError() }
+                return try await dataSource.fetchMatches()
             }
             guard loadID == currentLoadID else { return }
             

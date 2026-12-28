@@ -57,7 +57,8 @@ struct ListScorerView: View {
         GridItem(.fixed(40))
     ]
     
-    @State private var showModels: [Bool] = []
+    /// Vị trí các dòng đã xuất hiện, dùng cho hiệu ứng trượt
+    @State private var shownIndexes: Set<Int> = []
     @State private var repeatAnimationOnApear = true
     
     private let pagination = PaginationConfiguration(pageSize: 10)
@@ -71,13 +72,7 @@ struct ListScorerView: View {
             , configuration: pagination
             , header: getHeaderView
             , content: getItemView
-        ).onAppear{
-            withAnimation {
-                if showModels.count != scorers.count {
-                    self.showModels = Array(repeating: false, count: scorers.count)
-               }
-            }
-        }
+        )
         
         /*
         ListItemPerPageView(
@@ -95,13 +90,11 @@ struct ListScorerView: View {
         if let index = scorers.firstIndex(where: { $0.id == scorer.id })  {
             ScorerItemView(
                 scorer: scorer
-                , isVisible: $showModels.indices.indices.contains(index) ? $showModels[index] : .constant(false)
+                , isVisible: .constant(shownIndexes.contains(index))
                 , delay: Double(pagination.positionInPage(of: index)) * 0.03)
             .onAppear{
-                guard showModels.count > 0 else { return }
-                guard showModels[index] == false else { return }
                 withAnimation {
-                    showModels[index] = true
+                    _ = shownIndexes.insert(index)
                 }
             }
         }

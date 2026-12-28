@@ -57,7 +57,8 @@ struct CompetitionTeamsView: View {
 struct listCompetitionTeamsView: View {
     var teams: [Team]
         
-    @State private var showModels: [Bool] = []
+    /// Vị trí các dòng đã xuất hiện, dùng cho hiệu ứng trượt
+    @State private var shownIndexes: Set<Int> = []
     @State private var repeatAnimationOnApear = true
     
     private let pagination = PaginationConfiguration(pageSize: 10)
@@ -72,13 +73,6 @@ struct listCompetitionTeamsView: View {
             dataSource: InMemoryDataSource(items: teams)
             , configuration: pagination
             , content: getItemView)
-        .onAppear{
-            withAnimation {
-                if showModels.count != teams.count {
-                    self.showModels = Array(repeating: false, count: teams.count)
-               }
-            }
-        }
         /*
         ListItemPerPageView(
             listItem: teams
@@ -94,15 +88,13 @@ struct listCompetitionTeamsView: View {
         if let index = teams.firstIndex(where: { $0.id == team.id })  {
             TeamItemForCompetitionView(
                 team: team
-                , isVisible: $showModels.indices.indices.contains(index) ? $showModels[index] : .constant(false)
+                , isVisible: .constant(shownIndexes.contains(index))
                 , delay: Double(pagination.positionInPage(of: index)) * 0.03
                 , itemBuilder: ItemBuilderForCompetitionTeam()
                 , onEvent: handleEvent)
             .onAppear{
-                guard showModels.count > 0 else { return }
-                guard showModels[index] == false else { return }
                 withAnimation {
-                    showModels[index] = true
+                    _ = shownIndexes.insert(index)
                 }
             }
         }

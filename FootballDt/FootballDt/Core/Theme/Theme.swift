@@ -123,6 +123,15 @@ struct ThemePresets {
         speeds: defaultAnimations
     )
     
+    /// Giữ vẻ ngoài của `animatedEffects` nhưng không chạy animation, dùng cho item trong danh sách
+    static let stillEffects = GlassConfiguration.EffectConfiguration(
+        hasShimmer: false,
+        hasGlow: false,
+        blurRadius: 3,
+        enableAnimations: false,
+        speeds: defaultAnimations
+    )
+    
     // Preset configurations
     static func header(tintColor: Color) -> GlassConfiguration {
         GlassConfiguration(
@@ -191,6 +200,7 @@ struct ThemeContext {
     let height: CGFloat? // For header
     let animationID: (namespace: Namespace.ID, name: String)? // For selection
     let isSelected: Bool? // For selection
+    var isAnimated = true
     
     // Convenience initializers
     static func header(intensity: Double = 0.8, tintColor: Color? = nil, height: CGFloat) -> ThemeContext {
@@ -238,7 +248,8 @@ struct ThemeContext {
         cornerRadius: CGFloat? = nil,
         isSelected: Bool,
         animationID: Namespace.ID,
-        animationName: String
+        animationName: String,
+        isAnimated: Bool = true
     ) -> ThemeContext {
         ThemeContext(
             style: .itemSelected,
@@ -248,7 +259,8 @@ struct ThemeContext {
             material: nil,
             height: nil,
             animationID: (animationID, animationName),
-            isSelected: isSelected
+            isSelected: isSelected,
+            isAnimated: isAnimated
         )
     }
 }
@@ -268,7 +280,11 @@ struct ThemeResolver {
         case .button:
             return ThemePresets.button(tintColor: tintColor, cornerRadius: cornerRadius)
         case .itemSelected:
-            return ThemePresets.itemSelected(tintColor: tintColor, cornerRadius: cornerRadius)
+            var configuration = ThemePresets.itemSelected(tintColor: tintColor, cornerRadius: cornerRadius)
+            if !context.isAnimated {
+                configuration.effects = ThemePresets.stillEffects
+            }
+            return configuration
         }
     }
 }

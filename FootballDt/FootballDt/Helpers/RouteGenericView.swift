@@ -108,15 +108,26 @@ struct MenuRouteView<T: RouteMenu & RawRepresentable>: View where T.RawValue == 
 struct TabViewByMenuRouteView<T: RouteMenu & RawRepresentable>: View where T.RawValue == String {
     
     @Binding var menu: T
+    /// Các tab đã mở. `TabView` dựng cả tab ở giữa khi nhảy tab, nên tab chưa mở để trống
+    /// để không tải dữ liệu mà người dùng không xem.
     @State private var loadedTabs: Set<T> = []
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
         TabView (selection: $menu) {
             ForEach(Array(T.allCases), id: \.self) { item in
-                item.getView()
-                    .tag(item)
+                // Khung tab phải cố định: đổi cả view giữa lúc vuốt làm TabView nhảy sai trang.
+                ZStack {
+                    Color.clear
+                    if item == menu || loadedTabs.contains(item) {
+                        item.getView()
+                    }
+                }
+                .tag(item)
             }
+        }
+        .onChange(of: menu, initial: true) { _, newMenu in
+            loadedTabs.insert(newMenu)
         }
         .padding(10)
         .themedBackground(.card(tintColor: .backgroundColor(for: colorScheme)))

@@ -9,7 +9,7 @@ import Networking
 
 class LeaderboardAPIService: FootballAPIClient, LeaderboardRepository {
     func getLeaderboard(by competitionCode: String, and season: String?) async throws -> Leaderboard {
-        let response: GetLeaderboardAPIResponse = try await fetch(CompetitionEndpoint<FootballAPIResponse<GetLeaderboardAPIResponse>>.GetLeaderboard(competitionCode: competitionCode, season: season))
+        let response: GetLeaderboardAPIResponse = try await fetch(CompetitionEndpoint<FootballAPIResponse<GetLeaderboardAPIResponse>>.GetLeaderboard(competitionCode: competitionCode, season: season), cachedAs: .standings)
         
         //guard let rankings = response.rankings else { return Leaderboard() }
         

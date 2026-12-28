@@ -64,19 +64,19 @@ extension MatchEndpoint: HttpRouter {
 
 class MatchAPIService: FootballAPIClient, MatchRepository {
     func fetchMatchesByCompetition(competitionId: String, season: String?, filters: Filters?) async throws -> MatchesByCompetition {
-        let response: MatchesByCompetitionAPIResponse = try await fetch(MatchEndpoint<FootballAPIResponse<MatchesByCompetitionAPIResponse>>.fetchMatchesByCompetition(competitionID: competitionId, season: season))
+        let response: MatchesByCompetitionAPIResponse = try await fetch(MatchEndpoint<FootballAPIResponse<MatchesByCompetitionAPIResponse>>.fetchMatchesByCompetition(competitionID: competitionId, season: season), cachedAs: .matches)
         
         return response.toDomain()
     }
     
     func fetchMatchesByTeam(teamId: Int, filters: Filters?) async throws -> MatchesByTeam {
-        let response: MatchesByTeamAPIResponse = try await fetch(MatchEndpoint<FootballAPIResponse<MatchesByTeamAPIResponse>>.fetchMatchesByTeam(teamID: teamId, filters: filters))
+        let response: MatchesByTeamAPIResponse = try await fetch(MatchEndpoint<FootballAPIResponse<MatchesByTeamAPIResponse>>.fetchMatchesByTeam(teamID: teamId, filters: filters), cachedAs: .matches)
         
         return response.toDomain()
     }
     
     func fetchMatchesByHeadToHead(matchId: Int, filters: Filters?) async throws -> MatchesByHeadToHead {
-        let response: MatchesByHeadToHeadAPIResponse = try await fetch(MatchEndpoint<FootballAPIResponse<MatchesByHeadToHeadAPIResponse>>.fetchMatchesByHeadToHead(matchID: matchId, filters: filters))
+        let response: MatchesByHeadToHeadAPIResponse = try await fetch(MatchEndpoint<FootballAPIResponse<MatchesByHeadToHeadAPIResponse>>.fetchMatchesByHeadToHead(matchID: matchId, filters: filters), cachedAs: .matches)
         
         return response.toDomain()
     }

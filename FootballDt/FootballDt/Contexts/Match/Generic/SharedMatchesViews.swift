@@ -308,7 +308,8 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
     var onTeamEvent: (ItemEvent<Team>) -> Void
     var onMatchEvent: (ItemEvent<Match>) -> Void
     
-    @State private var showModels: [Bool] = []
+    /// Vị trí các dòng đã xuất hiện, dùng cho hiệu ứng trượt
+    @State private var shownIndexes: Set<Int> = []
     @State private var repeatAnimationOnAppear = true
     
     private let pagination = PaginationConfiguration(pageSize: 10)
@@ -333,13 +334,6 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
                     case .FullActions:
                         matchItemFullActionsView(for: match)
                     }
-                }
-            }
-            .onAppear{
-                withAnimation {
-                    if showModels.count != matches.count {
-                        self.showModels = Array(repeating: false, count: matches.count)
-                   }
                 }
             }
         
@@ -369,15 +363,13 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
             UniversalMatchItemView.interactive(
                 stateStoreVM: viewModel
                 , match: match
-                , isVisible: showModels.indices.contains(index) ? $showModels[index] : .constant(false)
+                , isVisible: .constant(shownIndexes.contains(index))
                 , delay: Double(pagination.positionInPage(of: index)) * 0.03
                 , onEventTeam: onTeamEvent
                 , onEventMatch: onMatchEvent)
             .onAppear{
-                guard showModels.count > 0 else { return }
-                guard showModels[index] == false else { return }
                 withAnimation {
-                    showModels[index] = true
+                    _ = shownIndexes.insert(index)
                 }
             }
             

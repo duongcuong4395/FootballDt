@@ -12,7 +12,7 @@ class TeamAPIService: FootballAPIClient, TeamRepository {
     
     
     func getTeamDetail(by teamID: Int) async throws -> Team {
-        let response: TeamDTO = try await fetch(TeamEndpoint<FootballAPIResponse<TeamDTO>>.GetTeamDetail(teamID: teamID))
+        let response: TeamDTO = try await fetch(TeamEndpoint<FootballAPIResponse<TeamDTO>>.GetTeamDetail(teamID: teamID), cachedAs: .reference)
         
         return response.toDomain()
     }

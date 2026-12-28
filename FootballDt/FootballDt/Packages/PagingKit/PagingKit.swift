@@ -89,7 +89,6 @@ public final class PaginationViewModel<DataSource: PageableDataSource>: Observab
     // Published states
     @Published public private(set) var items: [DataSource.Item] = []
     @Published public private(set) var state: PaginationState = .empty
-    @Published public private(set) var isLoading = false
     
     // Dependencies
     private let dataSource: DataSource
@@ -142,22 +141,12 @@ public final class PaginationViewModel<DataSource: PageableDataSource>: Observab
     // MARK: - Private Methods
     
     private func loadPage(_ page: Int) {
-        isLoading = true
-        
-        // Simulate async loading (replace with real async data fetching)
-        Task {
-            try? await Task.sleep(nanoseconds: 100_000_000) // 0.1s
-            
-            let pageItems = dataSource.items(
-                for: page,
-                pageSize: configuration.pageSize
-            )
-            
-            self.items = pageItems
-            self.currentPage = page
-            self.updateState()
-            self.isLoading = false
-        }
+        items = dataSource.items(
+            for: page,
+            pageSize: configuration.pageSize
+        )
+        currentPage = page
+        updateState()
     }
     
     private func updateState() {
@@ -314,15 +303,13 @@ public struct PaginatedList<
     @StateObject private var viewModel: PaginationViewModel<DataSource>
     private let content: (DataSource.Item) -> Content
     private let emptyView: AnyView?
-    private let loadingView: AnyView?
     
     public init(
         dataSource: DataSource,
         configuration: PaginationConfiguration = .default,
         startAt isStartItem: ((DataSource.Item) -> Bool)? = nil,
         @ViewBuilder content: @escaping (DataSource.Item) -> Content,
-        emptyView: AnyView? = nil,
-        loadingView: AnyView? = nil
+        emptyView: AnyView? = nil
     ) {
         _viewModel = StateObject(wrappedValue: PaginationViewModel(
             dataSource: dataSource,
@@ -331,7 +318,6 @@ public struct PaginatedList<
         ))
         self.content = content
         self.emptyView = emptyView
-        self.loadingView = loadingView
     }
     
     public var body: some View {
@@ -354,12 +340,7 @@ public struct PaginatedList<
     
     @ViewBuilder
     private var contentArea: some View {
-        if viewModel.isLoading {
-            loadingView ?? AnyView(
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            )
-        } else if viewModel.items.isEmpty {
+        if viewModel.items.isEmpty {
             emptyView ?? AnyView(
                 ContentUnavailableView(
                     "No Items",
@@ -377,6 +358,8 @@ public struct PaginatedList<
                 }
                 .animation(.easeInOut(duration: 0.3), value: viewModel.items.map(\.id))
             }
+            // Each page starts at the top
+            .id(viewModel.state.currentPage)
         }
     }
 }

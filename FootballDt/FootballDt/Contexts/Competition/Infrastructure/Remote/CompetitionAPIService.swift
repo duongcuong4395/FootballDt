@@ -10,7 +10,7 @@ import Networking
 class CompetitionAPIService: FootballAPIClient, CompetitionRepository {
     
     func getAllCompetition() async throws -> [Competition] {
-        let response: GetAllCompetitionAPIResponse = try await fetch(CompetitionEndpoint<FootballAPIResponse<GetAllCompetitionAPIResponse>>.GetAllCompetition)
+        let response: GetAllCompetitionAPIResponse = try await fetch(CompetitionEndpoint<FootballAPIResponse<GetAllCompetitionAPIResponse>>.GetAllCompetition, cachedAs: .reference)
         
         guard let competitions = response.competitions else { return [] }
         

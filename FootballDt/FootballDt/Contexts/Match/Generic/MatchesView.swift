@@ -22,8 +22,9 @@ struct MatchesByCompetitionView: View {
     @StateObject private var aiAnalysisManager: MatchAIAnalysisManager
     
     init() {
-        let coordinator = AIAnalysisCoordinator()
-        _aiAnalysisManager = StateObject(wrappedValue: MatchAIAnalysisManager(aiCoordinator: coordinator))
+        // Tạo ngay trong StateObject để chỉ chạy một lần, không phải mỗi lần dựng view
+        _aiAnalysisManager = StateObject(
+            wrappedValue: MatchAIAnalysisManager(aiCoordinator: AIAnalysisCoordinator()))
     }
     
     var body: some View {
@@ -74,8 +75,9 @@ struct MatchesByTeamView: View {
     @StateObject private var aiAnalysisManager: MatchAIAnalysisManager
     
     init() {
-        let coordinator = AIAnalysisCoordinator()
-        _aiAnalysisManager = StateObject(wrappedValue: MatchAIAnalysisManager(aiCoordinator: coordinator))
+        // Tạo ngay trong StateObject để chỉ chạy một lần, không phải mỗi lần dựng view
+        _aiAnalysisManager = StateObject(
+            wrappedValue: MatchAIAnalysisManager(aiCoordinator: AIAnalysisCoordinator()))
     }
     
     var body: some View {
@@ -129,8 +131,9 @@ struct MatchesByHeadToHeadView: View {
     @StateObject private var aiAnalysisManager: MatchAIAnalysisManager
     
     init() {
-        let coordinator = AIAnalysisCoordinator()
-        _aiAnalysisManager = StateObject(wrappedValue: MatchAIAnalysisManager(aiCoordinator: coordinator))
+        // Tạo ngay trong StateObject để chỉ chạy một lần, không phải mỗi lần dựng view
+        _aiAnalysisManager = StateObject(
+            wrappedValue: MatchAIAnalysisManager(aiCoordinator: AIAnalysisCoordinator()))
     }
     
     var body: some View {

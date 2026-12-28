@@ -135,7 +135,8 @@ struct ScoreSection: View {
                 cornerRadius: 10,
                 isSelected: true,
                 animationID: animation,
-                animationName: "selectTeamOption"
+                animationName: "selectTeamOption",
+                isAnimated: false
             )
         )
         .transition(.rotate3D())
