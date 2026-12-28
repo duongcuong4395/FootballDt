@@ -357,54 +357,6 @@ struct SmartAdaptive {
     }
 }
 
-// MARK: - Adaptive Layout Manager
-class AdaptiveLayoutManager: ObservableObject {
-    @Published var deviceType: DeviceType
-    @Published var deviceSize: DeviceSize
-    @Published var orientation: UIDeviceOrientation
-    @Published var screenWidth: CGFloat
-    @Published var screenHeight: CGFloat
-    
-    init() {
-        self.deviceType = DeviceType.current
-        self.deviceSize = DeviceSize.current
-        self.orientation = UIDevice.current.orientation
-        self.screenWidth = ScreenSize.width
-        self.screenHeight = ScreenSize.height
-        
-        NotificationCenter.default.addObserver(
-            forName: UIDevice.orientationDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.updateDeviceInfo()
-        }
-    }
-    
-    private func updateDeviceInfo() {
-        orientation = UIDevice.current.orientation
-        screenWidth = ScreenSize.width
-        screenHeight = ScreenSize.height
-        deviceSize = DeviceSize.current
-    }
-    
-    var isLandscape: Bool {
-        orientation.isLandscape
-    }
-    
-    var isPortrait: Bool {
-        orientation.isPortrait || orientation == .unknown
-    }
-    
-    var isPad: Bool {
-        deviceType == .iPad
-    }
-    
-    var isPhone: Bool {
-        deviceType == .iPhone
-    }
-}
-
 // MARK: - View Extensions for Smart Adaptive Design
 extension View {
     // Smart Padding
@@ -561,38 +513,6 @@ struct DeviceVisibilityModifier: ViewModifier {
     }
 }
 
-// MARK: - Smart Adaptive Stack
-struct SmartStack<Content: View>: View {
-    let horizontalAlignment: HorizontalAlignment
-    let verticalAlignment: VerticalAlignment
-    let spacing: SpacingType
-    let content: Content
-    
-    init(
-        horizontalAlignment: HorizontalAlignment = .center,
-        verticalAlignment: VerticalAlignment = .center,
-        spacing: SpacingType = .medium,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.horizontalAlignment = horizontalAlignment
-        self.verticalAlignment = verticalAlignment
-        self.spacing = spacing
-        self.content = content()
-    }
-    
-    var body: some View {
-        if DeviceSize.current.isPad {
-            HStack(alignment: verticalAlignment, spacing: spacing.value) {
-                content
-            }
-        } else {
-            VStack(alignment: horizontalAlignment, spacing: spacing.value) {
-                content
-            }
-        }
-    }
-}
-
 // MARK: - Smart Grid
 struct SmartGrid<Content: View>: View {
     let columns: Int?
@@ -624,52 +544,3 @@ struct SmartGrid<Content: View>: View {
     }
 }
 
-// MARK: - Smart Container
-struct SmartContainer<Content: View>: View {
-    let hasScroll: Bool
-    let maxWidth: MaxWidthType
-    let content: Content
-    
-    init(
-        hasScroll: Bool = false,
-        maxWidth: MaxWidthType = .content,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.hasScroll = hasScroll
-        self.maxWidth = maxWidth
-        self.content = content()
-    }
-    
-    var body: some View {
-        if hasScroll {
-            ScrollView(showsIndicators: false) {
-                content
-                    .frame(maxWidth: maxWidth.value)
-                    .paddingByDevice(.container)
-            }
-            
-        } else {
-            content
-                .frame(maxWidth: maxWidth.value)
-                .paddingByDevice(.container)
-        }
-        
-    }
-}
-
-// MARK: - Responsive Container
-/*
-struct ResponsiveContainer<Content: View>: View {
-    let content: Content
-    @StateObject private var layoutManager = AdaptiveLayoutManager()
-    
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-    
-    var body: some View {
-        content
-            .environmentObject(layoutManager)
-    }
-}
-*/

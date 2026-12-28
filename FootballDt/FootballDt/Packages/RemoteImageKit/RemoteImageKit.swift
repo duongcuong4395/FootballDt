@@ -67,12 +67,6 @@ struct RemoteImageView: View {
                     .indicator(.activity)
                     .transition(.opacity)
                     .frame(width: size, height: size)
-      /*
-                WebImage(url: URL(string: urlString ?? ""))
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-    */
             case .unknown:
                 Image(systemName: "photo")
                     .resizable()

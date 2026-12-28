@@ -20,12 +20,6 @@ protocol MatchAIAnalysis: AnyObject {
 
 extension MatchAIAnalysis {
     func handleAnalysisRequest(for match: Match) {
-        guard #available(iOS 17.0, *) else {
-            showAnalysisView = true
-            selectedMatchForAnalysis = match
-            return
-        }
-        
         Task { @MainActor in
             // Step 1: Check if AI can analyze (with validation)
             let canAnalyze = await aiCoordinator.canAnalyze()
@@ -102,57 +96,6 @@ extension MatchAIAnalysis {
             )
         }
     }
-    
-    var iOSVersionWarningView: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 60))
-                .foregroundStyle(.orange)
-            
-            Text("Requires iOS 17+")
-                .font(.headline)
-            
-            Text("The AI ​​Analysis feature requires iOS 17.0 or later.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
-            
-            Button("Close") {
-                self.showAnalysisView = false
-            }
-            .padding(.horizontal, 30)
-            .padding(.vertical, 12)
-            .background(Color.blue)
-            .foregroundStyle(.white)
-            .cornerRadius(10)
-        }
-        .padding()
-    }
-    
-    var aiToolbarMenu: some View {
-        Menu {
-            Button {
-                self.showAIConfigSheet = true
-            } label: {
-                Label("AI Configuration", systemImage: "gearshape")
-            }
-            
-            if #available(iOS 17.0, *) {
-                Button {
-                    Task {
-                        let canAnalyze = await self.aiCoordinator.canAnalyze()
-                        print("AI Status - Can Analyze: \(canAnalyze)")
-                        print("Key Status: \(self.aiCoordinator.aiManager.keyStatus)")
-                    }
-                } label: {
-                    Label("AI testing", systemImage: "checkmark.circle")
-                }
-            }
-        } label: {
-            Image(systemName: "ellipsis.circle")
-        }
-    }
 }
 
 
@@ -167,59 +110,6 @@ class MatchAIAnalysisManager: ObservableObject, MatchAIAnalysis {
     
     init(aiCoordinator: AIAnalysisCoordinator) {
         self.aiCoordinator = aiCoordinator
-    }
-}
-
-struct AIMatchAnalysisModifier: ViewModifier {
-    @StateObject private var manager: MatchAIAnalysisManager
-    let onAnalysisRequest: (Match) -> Void
-    
-    init(coordinator: AIAnalysisCoordinator, onAnalysisRequest: @escaping (Match) -> Void) {
-        _manager = StateObject(wrappedValue: MatchAIAnalysisManager(aiCoordinator: coordinator))
-        self.onAnalysisRequest = onAnalysisRequest
-    }
-    
-    func body(content: Content) -> some View {
-        content
-            .sheet(isPresented: $manager.showAnalysisView) {
-                manager.selectedMatchForAnalysis = nil
-                manager.matchesByHeadToHead = nil
-            } content: {
-                if let match = manager.selectedMatchForAnalysis {
-                    if #available(iOS 17.0, *) {
-                        UnifiedAnalysisView(
-                            match: match,
-                            matchesByHeadToHead: manager.matchesByHeadToHead,
-                            coordinator: manager.aiCoordinator
-                        )
-                    } else {
-                        manager.iOSVersionWarningView
-                    }
-                }
-            }
-            .sheet(isPresented: $manager.showAIConfigSheet) {
-                if #available(iOS 17.0, *) {
-                    AIConfigurationSheet(coordinator: manager.aiCoordinator)
-                }
-            }
-            .overlay {
-                if manager.isLoadingEncounters {
-                    manager.loadingOverlay
-                }
-            }
-            .toolbar {
-                manager.aiToolbarMenu
-            }
-    }
-}
-
-// Sử dụng ViewModifier
-extension View {
-    func aiMatchAnalysis(
-        coordinator: AIAnalysisCoordinator,
-        onRequest: @escaping (Match) -> Void
-    ) -> some View {
-        modifier(AIMatchAnalysisModifier(coordinator: coordinator, onAnalysisRequest: onRequest))
     }
 }
 

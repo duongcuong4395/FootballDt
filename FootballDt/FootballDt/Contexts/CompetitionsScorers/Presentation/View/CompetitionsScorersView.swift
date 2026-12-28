@@ -59,7 +59,6 @@ struct ListScorerView: View {
     
     /// Vị trí các dòng đã xuất hiện, dùng cho hiệu ứng trượt
     @State private var shownIndexes: Set<Int> = []
-    @State private var repeatAnimationOnApear = true
     
     private let pagination = PaginationConfiguration(pageSize: 10)
     @Environment(\.colorScheme) var colorScheme
@@ -74,14 +73,6 @@ struct ListScorerView: View {
             , content: getItemView
         )
         
-        /*
-        ListItemPerPageView(
-            listItem: scorers, grid: (columns, getHeaderView)
-            , hasEffectOnApear: true
-            , showModels: $showModels
-            , repeatAnimationOnApear: $repeatAnimationOnApear
-            , itemView: getItemView)
-        */
     }
     
     @ViewBuilder
@@ -165,5 +156,3 @@ struct PlayerItemForScorerView: View {
         
     }
 }
-
-

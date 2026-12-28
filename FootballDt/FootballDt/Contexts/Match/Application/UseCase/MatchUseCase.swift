@@ -5,16 +5,6 @@
 //  Created by Macbook on 14/1/26.
 //
 
-protocol UseCase {
-    associatedtype Input
-    associatedtype Output
-    func execute(input: Input) async throws -> Output
-}
-
-struct MatchUseCases {
-    let repository: MatchRepository
-}
-
 struct FetchMatchesByCompetitionUseCase {
     let repository: MatchRepository
     

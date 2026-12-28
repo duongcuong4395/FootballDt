@@ -48,57 +48,7 @@ struct MenuTabIndicatorView<Menu: RouteMenu>: View {
             
             
             
-            // Animated Indicator Line
-            /*
-            Rectangle()
-                .fill(menu.color)
-                .frame(width: isSelected ? 40 : 0, height: 3)
-                .cornerRadius(1.5)
-                .animation(.spring(response: 0.5, dampingFraction: 0.7), value: isSelected)
-                */
         }
-        //.padding(5)
-        //.padding(.vertical, 12)
-        //.padding(.horizontal, 16)
-        
-    }
-}
-
-
-struct MenuTabIndicatorViewNew<Menu: RouteMenu>: View {
-    var menu: Menu
-    let isSelected: Bool
-    var action: () -> Void
-    @Environment(\.colorScheme) var colorScheme: ColorScheme
-    
-    var body: some View {
-        Button(action: {
-            action()
-        }, label: {
-            VStack(spacing: 8) {
-                HStack(spacing: 5) {
-                    menu.getIconView(active: true)
-                        .font(.title3)
-                        .foregroundColor(isSelected ? menu.color : (colorScheme == .light ? .gray : .white ))
-                        //.scaleEffect(isSelected ? 1.2 : 1.0)
-                        .animation(.spring(response: 0.4, dampingFraction: 0.6), value: isSelected)
-                    
-                    // Title
-                    
-                    
-                    /*
-                    if isSelected {
-                        Text(menu.title)
-                            .font(.system(size: isSelected ? 14 : 12, weight: isSelected ? .semibold : .medium))
-                            .foregroundColor(isSelected ? menu.color : (colorScheme == .light ? .gray : .white))
-                            .animation(.easeInOut(duration: 0.3), value: isSelected)
-                    }
-                    */
-                }
-            }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 10)
-        })
         //.padding(5)
         //.padding(.vertical, 12)
         //.padding(.horizontal, 16)

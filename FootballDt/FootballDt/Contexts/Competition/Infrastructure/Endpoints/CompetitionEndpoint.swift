@@ -52,17 +52,6 @@ extension CompetitionEndpoint: HttpRouter {
         }
     }
     
-    /*
-    var headers: HTTPHeaders? {
-        switch self {
-        case .GetAllCompetition: return nil
-        case .GetLeaderboard(competitionCode: _)
-            , .GetTeams(competitionCode: _, season: _)
-            , .GetMatches(competitionID: _, season: _):
-            return ["X-Auth-Token": AppUtility.AuthTK]
-        }
-    }
-    */
     
     var queryParameters: [String : Any]? {
         switch self {
@@ -81,22 +70,6 @@ extension CompetitionEndpoint: HttpRouter {
         }
     }
     
-    /*
-    var parameters: Parameters? {
-        switch self {
-        case .GetAllCompetition: return nil
-        case .GetLeaderboard(competitionCode: _, season: let season):
-            guard let season = season else { return nil }
-            return ["season": season]
-        case .GetTeams(competitionCode: _, season: let season):
-            guard let season = season else { return nil }
-            return ["season": season]
-        case .GetMatches(competitionID: _, season: let season):
-            guard let season = season else { return nil }
-            return ["season": season]
-        }
-    }
-    */
     
     var body: Data? {
         nil

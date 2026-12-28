@@ -59,7 +59,6 @@ struct listCompetitionTeamsView: View {
         
     /// Vị trí các dòng đã xuất hiện, dùng cho hiệu ứng trượt
     @State private var shownIndexes: Set<Int> = []
-    @State private var repeatAnimationOnApear = true
     
     private let pagination = PaginationConfiguration(pageSize: 10)
     
@@ -73,14 +72,6 @@ struct listCompetitionTeamsView: View {
             dataSource: InMemoryDataSource(items: teams)
             , configuration: pagination
             , content: getItemView)
-        /*
-        ListItemPerPageView(
-            listItem: teams
-            , hasEffectOnApear: true
-            , showModels: $showModels
-            , repeatAnimationOnApear: $repeatAnimationOnApear
-            , itemView: getItemView)
-        */
     }
     
     @ViewBuilder
@@ -215,5 +206,3 @@ struct TeamItemForScorerView: View {
         }
     }
 }
-
-

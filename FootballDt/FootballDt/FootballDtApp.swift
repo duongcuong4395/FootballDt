@@ -24,8 +24,6 @@ struct FootballDtApp: App {
             if !Self.isRunningTests {
                 FootballDtView()
             }
-            // GlassShapesDemo()
-            // EnhancedDarkModeExamples()
         }
     }
 }

@@ -24,7 +24,6 @@ enum AIModelStore {
     }
 }
 
-//@available(iOS 17.0, *)
 class AIAnalysisCoordinator: ObservableObject {
     
     // MARK: - Dependencies
@@ -324,43 +323,7 @@ class AIAnalysisCoordinator: ObservableObject {
         // Match Info
         sections.append(matchInformation.vn)
         
-        /*
-        // Current Score (if available)
-        if match.status == "IN_PLAY" || match.status == "FINISHED" {
-            let homeScore = match.score.fullTime?.home ?? 0
-            let awayScore = match.score.fullTime?.away ?? 0
-            sections.append("""
-            
-            ## 📊 Tỷ Số Hiện Tại
-            
-            **\(match.homeTeam.name ?? "") \(homeScore) - \(awayScore) \(match.awayTeam.name ?? "")**
-            
-            Trạng thái: **\(match.status)**
-            """)
-        }
-        */
         
-        /*
-        // Odds Analysis
-        if let homeOdds = match.odds.homeWin,
-           let drawOdds = match.odds.draw,
-           let awayOdds = match.odds.awayWin {
-            sections.append("""
-            
-            ## 💰 Tỷ Lệ Cược & Phân Tích Xác Suất
-            
-            | Kết Quả | Tỷ Lệ | Xác Suất |
-            |---------|-------|----------|
-            | Đội nhà thắng | \(String(format: "%.2f", homeOdds)) | \(String(format: "%.1f%%", (1.0/homeOdds)*100)) |
-            | Hòa | \(String(format: "%.2f", drawOdds)) | \(String(format: "%.1f%%", (1.0/drawOdds)*100)) |
-            | Đội khách thắng | \(String(format: "%.2f", awayOdds)) | \(String(format: "%.1f%%", (1.0/awayOdds)*100)) |
-            
-            **Nhận định từ tỷ lệ cược:**
-            - Đội được đánh giá cao: \(homeOdds < awayOdds ? match.homeTeam.name ?? "Nhà" : match.awayTeam.name ?? "Khách")
-            - Khả năng có bàn thắng: \(drawOdds > 3.5 ? "Cao" : "Trung bình")
-            """)
-        }
-        */
         
         // Previous Encounters
         if let encounters = matchesByHeadToHead,

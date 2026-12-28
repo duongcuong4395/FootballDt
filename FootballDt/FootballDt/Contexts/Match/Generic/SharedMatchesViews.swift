@@ -65,21 +65,15 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
                     aiAnalysisManager.matchesByHeadToHead = nil
                 } content: {
                     if let match = aiAnalysisManager.selectedMatchForAnalysis {
-                        if #available(iOS 17.0, *) {
-                            UnifiedAnalysisView(
-                                match: match,
-                                matchesByHeadToHead: aiAnalysisManager.matchesByHeadToHead,
-                                coordinator: aiAnalysisManager.aiCoordinator
-                            )
-                        } else {
-                            aiAnalysisManager.iOSVersionWarningView
-                        }
+                        UnifiedAnalysisView(
+                            match: match,
+                            matchesByHeadToHead: aiAnalysisManager.matchesByHeadToHead,
+                            coordinator: aiAnalysisManager.aiCoordinator
+                        )
                     }
                 }
                 .sheet(isPresented: $aiAnalysisManager.showAIConfigSheet) {
-                    if #available(iOS 17.0, *) {
-                        AIConfigurationSheet(coordinator: aiAnalysisManager.aiCoordinator)
-                    }
+                    AIConfigurationSheet(coordinator: aiAnalysisManager.aiCoordinator)
                 }
                 .overlay {
                     if aiAnalysisManager.isLoadingEncounters {
@@ -310,7 +304,6 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
     
     /// Vị trí các dòng đã xuất hiện, dùng cho hiệu ứng trượt
     @State private var shownIndexes: Set<Int> = []
-    @State private var repeatAnimationOnAppear = true
     
     private let pagination = PaginationConfiguration(pageSize: 10)
     
@@ -337,24 +330,6 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
                 }
             }
         
-        /*
-        ListItemPerPageView(
-            listItem: matches,
-            hasEffectOnApear: true,
-            showModels: $showModels,
-            repeatAnimationOnApear: $repeatAnimationOnAppear,
-            itemView: { match in
-                Group {
-                    switch kindMatchView {
-                    case .NoneAction:
-                        matchItemNoneActionView(for: match)
-                    case .FullActions:
-                        matchItemFullActionsView(for: match)
-                    }
-                }
-            }
-        )
-        */
     }
     
     @ViewBuilder
@@ -393,11 +368,6 @@ struct MatchMenuView: View {
     @Binding var showingTooltipMenu: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            /*
-             MenuButton(icon: "book.pages", text: "Previous encounters") {
-                 onEventMatch(.previousEncounters(for: match))
-             }
-            */
             
             MenuButton(icon: "list.bullet.clipboard", text: "View Detail") {
                 showingTooltipMenu = false

@@ -96,24 +96,6 @@ struct RankingsView: View {
     @EnvironmentObject var teamVM: TeamViewModel
     
     var body: some View {
-        /*
-        PaginatedGrid(
-            dataSource: InMemoryDataSource(items: listRank)
-            , columns: columns
-            , configuration: PaginationConfiguration(pageSize: listRank.count)
-            , header: getHeaderView
-            , content: { rank in
-                getItemView(rank: rank)
-            })
-        .onAppear{
-            withAnimation {
-                if showModels.count != listRank.count {
-                    self.showModels = Array(repeating: false, count: listRank.count)
-               }
-            }
-        }
-        */
-      
         ListItemPerPageView(
             listItem: listRank
             , itemsPerPage: listRank.count
@@ -143,17 +125,6 @@ struct RankingsView: View {
     }
     
     // MARK: - Helpers
-    
-    private func rowBackground(_ position: Int) -> some View {
-        Group {
-            switch position {
-            case 1...4: Color.green.opacity(0.1)
-            case 5...6: Color.blue.opacity(0.1)
-            case let p where p >= 18: Color.red.opacity(0.1)
-            default: Color.clear
-            }
-        }
-    }
     
     private func positionColor(_ position: Int) -> Color {
         switch position {

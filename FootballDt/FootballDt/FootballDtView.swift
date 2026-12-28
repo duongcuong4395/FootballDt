@@ -62,7 +62,6 @@ class AppDependencyContainer: ObservableObject {
     private lazy var matchAPIService = MatchAPIService()
     private lazy var competitionAPIService = CompetitionAPIService()
     private lazy var leaderboardAPIService = LeaderboardAPIService()
-    //private lazy var competitionMatchesAPIService = CompetitionMatchesAPIService()
     private lazy var competitionsTeamsAPIService = CompetitionsTeamsAPIService()
     private lazy var competitionsScorersAPIService = CompetitionsScorersAPIService()
     private lazy var teamAPIService = TeamAPIService()

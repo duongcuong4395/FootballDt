@@ -84,7 +84,7 @@ struct MatchesViewModelTests {
                 : [Samples.match(3)]
         }
         await model.loadMatches(by: "two", and: nil)
-        model.selectCompetition(at: 1)
+        model.selectedCompetitionIndex = 1
         #expect(model.selectedMatches.map(\.id) == [2])
         
         await model.loadMatches(by: "one", and: nil)

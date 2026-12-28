@@ -27,7 +27,6 @@ struct CompetitionViewModelTests {
         await waitUntil { model.listCompetitionStatus.isSuccess }
         
         #expect(model.listCompetitionStatus.data?.map(\.code) == ["PL"])
-        #expect(model.getListCompetition(by: "PL,CL").map(\.code) == ["PL"])
     }
     
     @Test("Tải lỗi rồi thử lại được")

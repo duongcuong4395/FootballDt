@@ -8,7 +8,6 @@
 import SwiftUI
 import MarkdownTypingKit
 
-//@available(iOS 17.0, *)
 /// View with complete integration of AIManageKit + MarkdownTypingKit
 struct UnifiedAnalysisView: View {
     let match: Match

@@ -65,23 +65,3 @@ class TeamViewModel: ObservableObject {
         teamStatus = .idle
     }
 }
-
-
-
-
-
-import StateManagementKit
-@MainActor
-class MatchesGeneralViewModel: StateStore<Match> {
-    
-    
-    func setUpMatches(by matches: [Match]) {
-        setState(.success(matches))
-    }
-    
-    func toggleLike(matchId: Int) {
-        guard let match = model(withId: matchId) else { return }
-        // Update UI
-        update(matchId, keyPath: \.like, value: !match.like)
-    }
-}

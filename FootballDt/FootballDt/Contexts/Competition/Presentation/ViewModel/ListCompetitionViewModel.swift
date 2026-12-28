@@ -81,16 +81,6 @@ class ListCompetitionViewModel: ObservableObject {
         }
     }
     
-    func getListCompetition(by competitionCodes: String) -> [Competition] {
-        let competitionCodesSplit: [String] = competitionCodes.components(separatedBy: ",")
-        guard case .success(let competitions) = listCompetitionStatus else {
-            return []
-        }
-        
-        let res = competitions.filter { competitionCodesSplit.contains($0.code ?? "") }
-        return res
-    }
-    
     func setCompetition(_ competition: Competition) {
         self.competitionSelected = .success(data: competition)
         

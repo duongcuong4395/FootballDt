@@ -28,8 +28,6 @@ class BaseMatchesViewModel: StateStore<Match> {
     @Published var matchesByCompetition: [MatchByCompetition] = []
     @Published var selectedCompetitionIndex: Int = 0
     
-    @Published var matchSelected: Match?
-    
     // MARK: - Private Properties
     private var allMatches: [Match] = []
     
@@ -92,9 +90,6 @@ class BaseMatchesViewModel: StateStore<Match> {
         update(matchId, keyPath: \.like, value: !match.like)
     }
     
-    
-    
-    
     func toggleNotify(matchId: Int) {
         guard let match = model(withId: matchId) else { return }
         
@@ -104,16 +99,6 @@ class BaseMatchesViewModel: StateStore<Match> {
         update(matchId, keyPath: \.notify, value: !match.notify)
     }
     
-    func selectMatch(_ match: Match) {
-        self.matchSelected = match
-    }
-    
-    /// Select competition by index
-    func selectCompetition(at index: Int) {
-        guard matchesByCompetition.indices.contains(index) else { return }
-        selectedCompetitionIndex = index
-    }
-    
     /// Reset về trạng thái ban đầu
     func reset() {
         currentLoadID = UUID()
@@ -121,7 +106,6 @@ class BaseMatchesViewModel: StateStore<Match> {
         resultSet = nil
         matchesByCompetition = []
         selectedCompetitionIndex = 0
-        matchSelected = nil
     }
 }
 
