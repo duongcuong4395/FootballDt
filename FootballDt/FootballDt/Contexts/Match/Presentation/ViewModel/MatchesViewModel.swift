@@ -96,10 +96,11 @@ struct TeamMatchesDataSource: MatchesDataSource {
     
     func fetchMatches() async throws -> Matches {
         let data = try await useCase.execute(by: teamID, and: filters)
+        let matches = data.matches ?? []
         return Matches(
             filters: data.filters
-            , resultSet: data.resultSet
-            , matches: data.matches ?? []
+            , resultSet: data.resultSet?.countingResults(of: teamID, in: matches)
+            , matches: matches
             , order: .oldestFirst
         )
     }

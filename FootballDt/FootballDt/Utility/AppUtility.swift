@@ -49,6 +49,15 @@ enum DateParser {
         return f
     }()
 
+    /// Hợp đồng HLV chỉ có năm và tháng, ví dụ "2026-07"
+    private static let yearMonthFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM"
+        f.timeZone = TimeZone(secondsFromGMT: 0)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f
+    }()
+
     static func parse(_ raw: String) -> Date? {
 
         if let date = isoFormatterWithFraction.date(from: raw) {
@@ -60,6 +69,10 @@ enum DateParser {
         }
 
         if let date = dateOnlyFormatter.date(from: raw) {
+            return date
+        }
+
+        if let date = yearMonthFormatter.date(from: raw) {
             return date
         }
 

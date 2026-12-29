@@ -155,6 +155,19 @@ struct ResultSet: Sendable {
     }
 }
 
+extension ResultSet {
+    /// Đếm lại thắng, hòa, thua của một đội từ các trận đã kết thúc.
+    /// Số API gửi về không dùng được: trận chưa đá bị tính là hòa, và số trận thắng bị thiếu.
+    func countingResults(of teamID: Int, in matches: [Match]) -> ResultSet {
+        let finished = matches.filter { $0.status == .finished || $0.status == .awarded }
+        var result = self
+        result.wins = finished.count { $0.score.winner == ($0.homeTeam.id == teamID ? .home : .away) }
+        result.draws = finished.count { $0.score.winner == .draw }
+        result.losses = finished.count { $0.score.winner == ($0.homeTeam.id == teamID ? .away : .home) }
+        return result
+    }
+}
+
 import SwiftUI
 struct MatchByCompetition: Identifiable, Equatable, Sendable {
     static func == (lhs: MatchByCompetition, rhs: MatchByCompetition) -> Bool {
@@ -282,6 +295,22 @@ struct Coach: Sendable {
     var firstName, lastName, name: String?
     var dateOfBirth, nationality: String?
     var contract: Contract?
+    
+    /// API vẫn gửi HLV với mọi trường trống khi đội chưa có HLV
+    var hasName: Bool {
+        !(name ?? "").isEmpty
+    }
+    
+    var birthDate: String {
+        DateParser.convert(dateOfBirth ?? "", to: "dd/MM/yyyy")
+    }
+    
+    /// Ví dụ "07/2024 - 06/2027", trống nếu thiếu một trong hai mốc
+    var contractPeriod: String {
+        let start = DateParser.convert(contract?.start ?? "", to: "MM/yyyy")
+        let until = DateParser.convert(contract?.until ?? "", to: "MM/yyyy")
+        return start.isEmpty || until.isEmpty ? "" : "\(start) - \(until)"
+    }
 }
 
 // MARK: - Contract

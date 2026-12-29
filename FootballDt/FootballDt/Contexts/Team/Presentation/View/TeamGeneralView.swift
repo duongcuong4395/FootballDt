@@ -15,7 +15,7 @@ struct TeamDetailView: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 0) {
                     TeamInforView
-                    if let coach = team.coach {
+                    if let coach = team.coach, coach.hasName {
                         VStack(alignment: .leading) {
                             HStack {
                                 Image(systemName: "person.bust")
@@ -169,24 +169,32 @@ struct CoachView: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            Text(coach.name ?? "")
-                .font(.caption.bold())
-            + Text("(\(DateParser.convert(coach.dateOfBirth ?? "", to: "dd/MM/yyyy")))")
-                .font(.caption2)
-            
-            HStack {
-                Image(systemName: "map")
+            if coach.hasName {
+                Text(coach.name ?? "")
+                    .font(.caption.bold())
+                + Text(coach.birthDate.isEmpty ? "" : "(\(coach.birthDate))")
                     .font(.caption2)
-                    .accessibilityHidden(true)
-                Text(coach.nationality ?? "")
+                
+                if let nationality = coach.nationality, !nationality.isEmpty {
+                    HStack {
+                        Image(systemName: "map")
+                            .font(.caption2)
+                        Text(nationality)
+                            .font(.caption2)
+                    }
+                }
+                if !coach.contractPeriod.isEmpty {
+                    HStack {
+                        Image(systemName: "pencil.and.list.clipboard")
+                            .font(.caption2)
+                        Text(coach.contractPeriod)
+                            .font(.caption2)
+                    }
+                }
+            } else {
+                Text("No coach information")
                     .font(.caption2)
-            }
-            HStack {
-                Image(systemName: "pencil.and.list.clipboard")
-                    .font(.caption2)
-                    .accessibilityHidden(true)
-                Text("\(DateParser.convert(coach.contract?.start ?? "", to: "MM/yyyy")) - \(DateParser.convert(coach.contract?.until ?? "", to: "MM/yyyy"))")
-                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .ignore)

@@ -48,15 +48,12 @@ extension Scorer {
 
 extension Coach {
     var accessibilityText: String {
-        guard let name, !name.isEmpty else { return "No coach information" }
-        let born = DateParser.convert(dateOfBirth ?? "", to: "dd/MM/yyyy")
-        let start = DateParser.convert(contract?.start ?? "", to: "MM/yyyy")
-        let until = DateParser.convert(contract?.until ?? "", to: "MM/yyyy")
+        guard hasName else { return "No coach information" }
         return [
-            name
+            name ?? ""
             , nationality ?? ""
-            , born.isEmpty ? "" : "born \(born)"
-            , start.isEmpty || until.isEmpty ? "" : "contract \(start) to \(until)"
+            , birthDate.isEmpty ? "" : "born \(birthDate)"
+            , contractPeriod.isEmpty ? "" : "contract \(contractPeriod)"
         ].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }

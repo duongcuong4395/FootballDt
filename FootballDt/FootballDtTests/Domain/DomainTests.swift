@@ -76,10 +76,11 @@ struct DomainTests {
 @Suite("Đọc ngày")
 struct DateParserTests {
     
-    @Test("Đọc cả ba dạng ngày của API", arguments: [
+    @Test("Đọc cả bốn dạng ngày của API", arguments: [
         ("2026-12-26T15:00:00Z", 1_798_297_200.0)
         , ("2026-12-26T15:00:00.500Z", 1_798_297_200.5)
         , ("2026-12-26", 1_798_243_200.0)
+        , ("2026-12", 1_796_083_200.0)
     ])
     func parse(raw: String, timestamp: TimeInterval) throws {
         let date = try #require(DateParser.parse(raw))
