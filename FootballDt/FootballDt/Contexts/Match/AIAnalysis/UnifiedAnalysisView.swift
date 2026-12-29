@@ -374,7 +374,8 @@ struct UnifiedAnalysisView: View {
                 
                 // Action Buttons
                 HStack(spacing: 12) {
-                    Button(action: shareAnalysis) {
+                    // Thêm `preview` thì bảng chia sẻ của iOS mất nút Copy
+                    ShareLink(item: result.shareText, subject: Text(result.shareTitle)) {
                         Label("Share", systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                             .padding()
@@ -592,10 +593,6 @@ struct UnifiedAnalysisView: View {
     
     private func showConfigurationSheet() {
         showAIConfigSheet = true
-    }
-    
-    private func shareAnalysis() {
-        // TODO: Implement share functionality
     }
     
     // MARK: - Helpers

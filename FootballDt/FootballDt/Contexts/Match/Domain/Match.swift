@@ -96,13 +96,6 @@ struct Match: Identifiable, Equatable, Sendable {
         DateParser.convert(utcDate, to: "HH:mm dd/MM/yyyy")
     }
     
-    var like: Bool = false
-    var notify: Bool = false
-    
-    // Thêm method để toggle like
-    mutating func toggleLike() {
-        like.toggle()
-    }
 }
 
 enum MatchOrder: Sendable {

@@ -91,19 +91,6 @@ struct MatchesViewModelTests {
         #expect(model.selectedCompetitionIndex == 0)
         #expect(model.selectedMatches.map(\.id) == [3])
     }
-    
-    @Test("Like chỉ đổi đúng trận, bấm lại thì bỏ")
-    func toggleLike() async {
-        let model = viewModel { _ in [Samples.match(1), Samples.match(2)] }
-        await model.loadMatches(by: "PL", and: nil)
-        
-        model.toggleLike(matchId: 1)
-        #expect(model.mutatedModel(withId: 1)?.like == true)
-        #expect(model.mutatedModel(withId: 2)?.like == false)
-        
-        model.toggleLike(matchId: 1)
-        #expect(model.mutatedModel(withId: 1)?.like == false)
-    }
 }
 
 @MainActor

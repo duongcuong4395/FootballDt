@@ -10,7 +10,6 @@ import SwiftUI
 enum ItemEvent<T: Equatable> {
     case toggleLike(for: T)
     case viewDetail(for: T)
-    case toggleNotify(for: T)
     case tapped(for: T)
     case onApear(for: T)
     case analysis(for: T)

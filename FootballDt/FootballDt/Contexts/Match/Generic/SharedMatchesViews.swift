@@ -31,6 +31,7 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
     
     /// `StateObject` chỉ chạy biểu thức truyền vào một lần, không phải mỗi lần dựng view
     @StateObject var aiAnalysisManager: MatchAIAnalysisManager
+    @EnvironmentObject private var favoriteMatches: FavoriteMatches
     
     var kindMatchView: KindMatchView = .FullActions
     var onTeamEvent: (ItemEvent<Team>) -> Void
@@ -97,7 +98,7 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
     private func handleMatchEvent(_ event: ItemEvent<Match>) {
         switch event {
         case .toggleLike(let match):
-            viewModel.toggleLike(matchId: match.id)
+            favoriteMatches.toggle(match.id)
             
         case .viewDetail(let match):
             matchDetailVM.setState(.success(match))
@@ -108,9 +109,6 @@ struct MatchesContainerView<VM: BaseMatchesViewModel>: View {
             
             debugLog("AI Analysis Match \(match.homeTeam.name ?? "") \(match.awayTeam.name ?? "")")
             aiAnalysisManager.handleAnalysisRequest(for: match)
-            
-        case .toggleNotify(let match):
-            viewModel.toggleNotify(matchId: match.id)
             
         default:
             break
@@ -163,8 +161,7 @@ struct MatchesSuccessView<VM: BaseMatchesViewModel>: View {
             } else if viewModel.matchesByCompetition.count == 1 {
                 // Single competition - no need for TabView
                 MatchesListView(
-                    matches: viewModel.selectedMatches,
-                    viewModel: viewModel
+                    matches: viewModel.selectedMatches
                     , kindMatchView: kindMatchView,
                     onTeamEvent: onTeamEvent,
                     onMatchEvent: onMatchEvent
@@ -174,8 +171,7 @@ struct MatchesSuccessView<VM: BaseMatchesViewModel>: View {
                 TabView(selection: $viewModel.selectedCompetitionIndex) {
                     ForEach(Array(viewModel.matchesByCompetition.enumerated()), id: \.element.id) { index, competition in
                         MatchesListView(
-                            matches: competition.matches ?? [],
-                            viewModel: viewModel
+                            matches: competition.matches ?? []
                             , kindMatchView: kindMatchView,
                             onTeamEvent: onTeamEvent,
                             onMatchEvent: onMatchEvent
@@ -296,9 +292,8 @@ struct CompetitionTabItem: View {
 
 // MARK: - Matches List View
 
-struct MatchesListView<VM: BaseMatchesViewModel>: View {
+struct MatchesListView: View {
     let matches: [Match]
-    @ObservedObject var viewModel: VM
     
     var kindMatchView: KindMatchView
     
@@ -339,8 +334,7 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
     private func matchItemFullActionsView(for match: Match) -> some View {
         if let index = matches.firstIndex(where: { $0.id == match.id }) {
             UniversalMatchItemView.interactive(
-                stateStoreVM: viewModel
-                , match: match
+                match: match
                 , isVisible: .constant(shownIndexes.contains(index))
                 , delay: Double(pagination.positionInPage(of: index)) * 0.03
                 , onEventTeam: onTeamEvent
@@ -367,6 +361,7 @@ struct MatchesListView<VM: BaseMatchesViewModel>: View {
 
 struct MatchMenuView: View {
     let match: Match
+    let isFavorite: Bool
     var onEventMatch: (ItemEvent<Match>) -> Void
     @Binding var showingTooltipMenu: Bool
     var body: some View {
@@ -384,14 +379,10 @@ struct MatchMenuView: View {
                 }
             }
             
-            MenuButton(icon: match.notify ? "bell.fill" : "bell", text: "Notification", isOn: match.notify) {
-                onEventMatch(.toggleNotify(for: match))
-            }
-            
             MenuButton(
-                icon: match.like ? "heart.fill" : "heart",
+                icon: isFavorite ? "heart.fill" : "heart",
                 text: "Favorite",
-                isOn: match.like
+                isOn: isFavorite
             ) {
                 onEventMatch(.toggleLike(for: match))
             }

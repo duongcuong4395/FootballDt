@@ -11,7 +11,7 @@ import SwiftUI
 
 struct MatchItemContent: View {
     let match: Match
-    let currentMatch: Match?  // nil for static view, mutated match for interactive view
+    let isFavorite: Bool
     let isVisible: Binding<Bool>
     let delay: Double
     let showMenu: Bool
@@ -21,10 +21,6 @@ struct MatchItemContent: View {
     
     @Environment(\.colorScheme) var colorScheme
     @Namespace var animation
-    
-    private var displayMatch: Match {
-        currentMatch ?? match
-    }
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -44,7 +40,7 @@ struct MatchItemContent: View {
                 // Score/Menu Section
                 ScoreSection(
                     match: match,
-                    displayMatch: displayMatch,
+                    isFavorite: isFavorite,
                     showMenu: showMenu,
                     colorScheme: colorScheme,
                     animation: animation,
@@ -66,7 +62,7 @@ struct MatchItemContent: View {
                 )
             }
             .overlay(alignment: .topLeading) {
-                EventTimeLabel(eventTime: match.eventTime)
+                EventTimeLabel(eventTime: match.eventTime, isFavorite: isFavorite)
                     .accessibilityHidden(true)
             }
         }
@@ -107,7 +103,7 @@ struct TeamSection: View {
 
 struct ScoreSection: View {
     let match: Match
-    let displayMatch: Match
+    let isFavorite: Bool
     let showMenu: Bool
     let colorScheme: ColorScheme
     let animation: Namespace.ID
@@ -145,7 +141,7 @@ struct ScoreSection: View {
         )
         .asButton(onTap)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(match.accessibilityText)
+        .accessibilityLabel(match.accessibilityText + (isFavorite ? ", favorite" : ""))
         .accessibilityHint(onTap == nil ? "" : "Shows match options")
         .transition(.rotate3D())
     }
@@ -156,11 +152,18 @@ struct ScoreSection: View {
 
 struct EventTimeLabel: View {
     let eventTime: String
+    let isFavorite: Bool
     
     var body: some View {
-        Text(eventTime)
-            .font(.caption2.bold())
-            .offset(x: 45, y: -15)
+        HStack(spacing: 4) {
+            Text(eventTime)
+            if isFavorite {
+                Image(systemName: "heart.fill")
+                    .foregroundStyle(.red)
+            }
+        }
+        .font(.caption2.bold())
+        .offset(x: 45, y: -15)
     }
 }
 
@@ -197,9 +200,7 @@ struct MatchItemConfiguration {
 
 // MARK: - Universal Match Item View (Most Flexible)
 
-struct UniversalMatchItemView<VM: BaseMatchesViewModel>: View {
-    // Optional StateStore for interactive mode
-    var stateStoreVM: VM?
+struct UniversalMatchItemView: View {
     let match: Match
     let configuration: MatchItemConfiguration
     
@@ -209,12 +210,13 @@ struct UniversalMatchItemView<VM: BaseMatchesViewModel>: View {
     var onEventTeam: ((ItemEvent<Team>) -> Void)?
     var onEventMatch: ((ItemEvent<Match>) -> Void)?
     
+    @EnvironmentObject private var favoriteMatches: FavoriteMatches
     @State private var showingTooltipMenu = false
     
     var body: some View {
         MatchItemContent(
             match: match,
-            currentMatch: stateStoreVM?.mutatedModel(withId: match.id),
+            isFavorite: favoriteMatches.contains(match.id),
             isVisible: $isVisible,
             delay: delay,
             showMenu: configuration.showMenu,
@@ -228,7 +230,8 @@ struct UniversalMatchItemView<VM: BaseMatchesViewModel>: View {
         .popover(isPresented: $showingTooltipMenu, arrowEdge: .top) {
             if configuration.showMenu, let onEventMatch = onEventMatch {
                 MatchMenuView(
-                    match: stateStoreVM?.mutatedModel(withId: match.id) ?? match,
+                    match: match,
+                    isFavorite: favoriteMatches.contains(match.id),
                     onEventMatch: onEventMatch,
                     showingTooltipMenu: $showingTooltipMenu
                 )
@@ -241,9 +244,8 @@ struct UniversalMatchItemView<VM: BaseMatchesViewModel>: View {
 // MARK: - Convenience Initializers
 
 extension UniversalMatchItemView {
-    // Interactive mode with StateStore
+    // Interactive mode
     static func interactive(
-        stateStoreVM: VM,
         match: Match,
         isVisible: Binding<Bool>,
         delay: Double,
@@ -251,7 +253,6 @@ extension UniversalMatchItemView {
         onEventMatch: @escaping (ItemEvent<Match>) -> Void
     ) -> UniversalMatchItemView {
         UniversalMatchItemView(
-            stateStoreVM: stateStoreVM,
             match: match,
             configuration: .interactive,
             isVisible: isVisible,
@@ -266,7 +267,6 @@ extension UniversalMatchItemView {
         match: Match
     ) -> UniversalMatchItemView {
         UniversalMatchItemView(
-            stateStoreVM: nil,
             match: match,
             configuration: .header,
             isVisible: .constant(true),
@@ -280,7 +280,6 @@ extension UniversalMatchItemView {
         match: Match
     ) -> UniversalMatchItemView {
         UniversalMatchItemView(
-            stateStoreVM: nil,
             match: match,
             configuration: .simple,
             isVisible: .constant(true),

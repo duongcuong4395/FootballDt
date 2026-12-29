@@ -50,6 +50,7 @@ extension View {
             .environmentObject(container.matchesByCompetitionVM)
             .environmentObject(container.matchesByTeamVM)
             .environmentObject(container.matchDetailVM)
+            .environmentObject(container.favoriteMatches)
     }
 }
 
@@ -94,6 +95,8 @@ class AppDependencyContainer: ObservableObject {
     lazy var matchesByTeamVM = MatchesByTeamViewModel(fetchMatchesByTeamUseCase: fetchMatchesByTeamUseCase)
     
     lazy var matchDetailVM = MatchDetailViewModel()
+    
+    let favoriteMatches = FavoriteMatches()
     
     // MARK: Tạo riêng cho từng màn
     
