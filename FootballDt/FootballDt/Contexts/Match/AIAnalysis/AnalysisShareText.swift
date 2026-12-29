@@ -18,7 +18,7 @@ extension AnalysisResult {
         
         \(markdown.withoutMarkdownSymbols)
         
-        Nội dung do AI tạo, chỉ để tham khảo.
+        \(String(localized: "AI-generated content, for reference only."))
         """
     }
 }

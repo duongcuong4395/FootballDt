@@ -123,6 +123,7 @@ struct AIConfigurationSheet: View {
     @State private var showKeyInput = false
     @State private var isValidating = false
     @State private var validationMessage: String?
+    @State private var isValidationSuccessful = false
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
@@ -144,7 +145,7 @@ struct AIConfigurationSheet: View {
                     if let message = validationMessage {
                         Text(message)
                             .font(.caption)
-                            .foregroundStyle(message.contains("success") ? .green : .red)
+                            .foregroundStyle(isValidationSuccessful ? .green : .red)
                     }
                 } header: {
                     Text("AI Connection")
@@ -280,10 +281,10 @@ struct AIConfigurationSheet: View {
     
     private var statusText: String {
         switch coordinator.aiManager.keyStatus {
-        case .valid: return "Connected"
-        case .invalid: return "Invalid"
-        case .validating: return "Verification in progress..."
-        case .notConfigured: return "Not yet configured"
+        case .valid: return String(localized: "Connected")
+        case .invalid: return String(localized: "Invalid")
+        case .validating: return String(localized: "Verification in progress...")
+        case .notConfigured: return String(localized: "Not yet configured")
         }
     }
     
@@ -301,7 +302,8 @@ struct AIConfigurationSheet: View {
                 
                 await MainActor.run {
                     isValidating = false
-                    validationMessage = "✓ The API Key has been successfully saved"
+                    isValidationSuccessful = true
+                    validationMessage = String(localized: "✓ The API Key has been successfully saved")
                     apiKey = ""
                     showKeyInput = false
                 }
@@ -315,7 +317,8 @@ struct AIConfigurationSheet: View {
             } catch {
                 await MainActor.run {
                     isValidating = false
-                    validationMessage = "✗ Error: \(error.localizedDescription)"
+                    isValidationSuccessful = false
+                    validationMessage = "✗ \(error.aiMessage)"
                 }
             }
         }
@@ -338,13 +341,15 @@ struct AIConfigurationSheet: View {
                 
                 await MainActor.run {
                     isValidating = false
-                    validationMessage = "✓ Connection successful: \(response.text.prefix(20))..."
+                    isValidationSuccessful = true
+                    validationMessage = String(localized: "✓ Connection successful: \(String(response.text.prefix(20)))...")
                 }
                 
             } catch {
                 await MainActor.run {
                     isValidating = false
-                    validationMessage = "✗ Connection failed: \(error.localizedDescription)"
+                    isValidationSuccessful = false
+                    validationMessage = String(localized: "✗ Connection failed: \(error.aiMessage)")
                 }
             }
         }

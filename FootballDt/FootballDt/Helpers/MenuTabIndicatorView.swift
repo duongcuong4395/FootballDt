@@ -38,7 +38,7 @@ struct MenuTabIndicatorView<Menu: RouteMenu>: View {
                         .foregroundColor(isSelected ? menu.color : (colorScheme == .light ? .gray : .white))
                         .animation(.easeInOut(duration: 0.3), value: isSelected)
                 } else {
-                    Text("  ")
+                    Text(verbatim: "  ")
                         .font(.system(size: isSelected ? 14 : 12, weight: isSelected ? .semibold : .medium))
                         .foregroundColor(isSelected ? menu.color : (colorScheme == .light ? .gray : .white))
                         .animation(.easeInOut(duration: 0.3), value: isSelected)

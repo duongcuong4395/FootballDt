@@ -197,17 +197,17 @@ enum MatchStatus: String, Codable, Sendable {
       
     var displayName: String {
         switch self {
-        case .scheduled, .timed: return "Sắp diễn ra"
-        case .inPlay: return "Đang diễn ra"
-        case .paused: return "Tạm dừng"
-        case .extraTime: return "Hiệp phụ"
-        case .penaltyShootout: return "Luân lưu"
-        case .finished: return "Kết thúc"
-        case .postponed: return "Hoãn"
-        case .cancelled: return "Hủy"
-        case .suspended: return "Tạm ngừng"
-        case .awarded: return "Đã trao giải"
-        case .live: return "Trực tiếp"
+        case .scheduled, .timed: return String(localized: "Upcoming")
+        case .inPlay: return String(localized: "In play")
+        case .paused: return String(localized: "Paused")
+        case .extraTime: return String(localized: "Extra time")
+        case .penaltyShootout: return String(localized: "Penalty shootout")
+        case .finished: return String(localized: "Finished")
+        case .postponed: return String(localized: "Postponed")
+        case .cancelled: return String(localized: "Cancelled")
+        case .suspended: return String(localized: "Suspended")
+        case .awarded: return String(localized: "Awarded")
+        case .live: return String(localized: "Live")
         }
     }
     

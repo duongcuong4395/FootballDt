@@ -130,7 +130,7 @@ class MatchesByHeadToHeadViewModel: BaseMatchesViewModel {
         guard !teamsStatus.isLoading else { return }
         
         guard let homeTeamID = match.homeTeam.id, let awayTeamID = match.awayTeam.id else {
-            teamsStatus = .failure(.unknown("The teams for this match are not confirmed yet."))
+            teamsStatus = .failure(.unknown(String(localized: "The teams for this match are not confirmed yet.")))
             return
         }
         

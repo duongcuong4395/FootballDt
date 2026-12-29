@@ -231,12 +231,12 @@ struct ResultSetInfoView: View {
 }
 
 struct StatItem: View {
-    let label: String
+    let label: LocalizedStringKey
     let value: Int
     
     var body: some View {
         HStack(spacing: 4) {
-            Text(label + ":")
+            (Text(label) + Text(verbatim: ":"))
                 .font(.caption2)
                 .foregroundColor(.secondary)
             Text("\(value)")
@@ -396,7 +396,7 @@ struct MatchMenuView: View {
 
 struct MenuButton: View {
     let icon: String
-    let text: String
+    let text: LocalizedStringKey
     /// Trạng thái bật của nút bật/tắt, vì mắt chỉ thấy qua biểu tượng tô đặc
     var isOn: Bool = false
     let action: () -> Void

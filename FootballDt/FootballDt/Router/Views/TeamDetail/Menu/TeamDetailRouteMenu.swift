@@ -8,14 +8,17 @@
 import SwiftUI
 
 enum TeamDetailRouteMenu: String, RouteMenu {
-    case General = "Information"
+    case General
     case Match
     
     
     var name: String { "TeamDetailRouteMenu" }
     
     var title: String {
-        return self.rawValue
+        switch self {
+        case .General: String(localized: "Information")
+        case .Match: String(localized: "Match")
+        }
     }
     
     var index: Int {

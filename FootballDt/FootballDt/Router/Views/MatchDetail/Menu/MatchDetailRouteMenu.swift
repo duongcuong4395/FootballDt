@@ -9,13 +9,16 @@ import SwiftUI
 
 enum MatchDetailRouteMenu: String, RouteMenu {
     
-    case General = "Information"
-    case HeadToHead = "History"
+    case General
+    case HeadToHead
     
     var name: String { "MatchDetailRouteMenu" }
     
     var title: String {
-        return self.rawValue
+        switch self {
+        case .General: String(localized: "Information")
+        case .HeadToHead: String(localized: "History")
+        }
     }
     
     var index: Int {

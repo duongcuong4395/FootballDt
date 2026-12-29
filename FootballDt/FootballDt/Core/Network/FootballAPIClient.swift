@@ -33,14 +33,14 @@ enum FootballAPIError: LocalizedError {
         switch self {
         case .server(let code, let message):
             if let message, !message.isEmpty { return message }
-            guard let code else { return "The server could not process this request." }
-            return "The server could not process this request (error \(code))."
+            guard let code else { return String(localized: "The server could not process this request.") }
+            return String(localized: "The server could not process this request (error \(code)).")
         case .network(let reason):
             return reason
         case .unavailable:
-            return "The server is not available right now."
+            return String(localized: "The server is not available right now.")
         case .invalidData:
-            return "The server returned data the app could not read."
+            return String(localized: "The server returned data the app could not read.")
         }
     }
 }

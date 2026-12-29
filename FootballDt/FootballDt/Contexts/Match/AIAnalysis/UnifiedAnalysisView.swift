@@ -197,7 +197,7 @@ struct UnifiedAnalysisView: View {
         }
     }
     
-    private func configStep(number: Int, text: String) -> some View {
+    private func configStep(number: Int, text: LocalizedStringKey) -> some View {
         HStack(spacing: 12) {
             Text("\(number)")
                 .font(.caption)
@@ -408,11 +408,11 @@ struct UnifiedAnalysisView: View {
                 .accessibilityHidden(true)
             
             VStack(spacing: 8) {
-                Text("Phân Tích Thất Bại")
+                Text("Analysis Failed")
                     .font(.title2)
                     .fontWeight(.bold)
                 
-                Text(error.localizedDescription ?? "An unknown error has occurred")
+                Text(error.localizedDescription)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -458,7 +458,7 @@ struct UnifiedAnalysisView: View {
             // Header
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(match.competition.name ?? "Unknown")
+                    Text(match.competition.name)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Text(match.eventTime)
@@ -466,7 +466,7 @@ struct UnifiedAnalysisView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(match.status.rawValue)
+                Text(match.status.displayName)
                     .font(.caption)
                     .fontWeight(.medium)
                     .padding(.horizontal, 8)
@@ -550,7 +550,7 @@ struct UnifiedAnalysisView: View {
                     .accessibilityHidden(true)
                 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(prediction.outcome.rawValue)
+                    Text(prediction.outcome.title)
                         .font(.title3)
                         .fontWeight(.bold)
                     
@@ -565,7 +565,7 @@ struct UnifiedAnalysisView: View {
                     HStack(spacing: 4) {
                         Text(confidence.emoji)
                             .accessibilityHidden(true)
-                        Text("Reliability: \(confidence.rawValue)")
+                        Text("Reliability: \(confidence.title)")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -610,7 +610,6 @@ struct UnifiedAnalysisView: View {
         let formatter = DateFormatter()
         formatter.dateStyle = .short
         formatter.timeStyle = .short
-        formatter.locale = Locale(identifier: "vi_VN")
         return formatter.string(from: date)
     }
 }

@@ -30,7 +30,7 @@ class TeamViewModel: ObservableObject {
         selectedTeam = team
         
         guard let teamID = team.id else {
-            teamStatus = .failure(.unknown("This team is not available."))
+            teamStatus = .failure(.unknown(String(localized: "This team is not available.")))
             return
         }
         

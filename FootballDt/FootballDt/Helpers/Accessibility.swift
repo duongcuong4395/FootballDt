@@ -27,7 +27,7 @@ extension Match {
         let teams = if let home = score.fullTime.home, let away = score.fullTime.away {
             "\(homeTeam.displayName) \(home), \(awayTeam.displayName) \(away)"
         } else {
-            "\(homeTeam.displayName) versus \(awayTeam.displayName)"
+            String(localized: "\(homeTeam.displayName) versus \(awayTeam.displayName)")
         }
         return "\(teams), \(eventTime)"
     }
@@ -35,25 +35,26 @@ extension Match {
 
 extension Rank {
     var accessibilityText: String {
-        "\(position), \(team.displayName), points \(points), won \(won), drawn \(draw), lost \(lost)"
+        String(localized: "\(position), \(team.displayName), points \(points), won \(won), drawn \(draw), lost \(lost)")
     }
 }
 
 extension Scorer {
     var accessibilityText: String {
-        let details = [player.name, player.nationality, player.section, team.displayName].filter { !$0.isEmpty }
-        return details.joined(separator: ", ") + ", goals \(goals), assists \(assists ?? 0), penalties \(penalties ?? 0)"
+        let details = [player.name, player.nationality, player.section.localizedPosition, team.displayName].filter { !$0.isEmpty }
+        let counts = String(localized: "goals \(goals), assists \(assists ?? 0), penalties \(penalties ?? 0)")
+        return (details + [counts]).joined(separator: ", ")
     }
 }
 
 extension Coach {
     var accessibilityText: String {
-        guard hasName else { return "No coach information" }
+        guard hasName else { return String(localized: "No coach information") }
         return [
             name ?? ""
             , nationality ?? ""
-            , birthDate.isEmpty ? "" : "born \(birthDate)"
-            , contractPeriod.isEmpty ? "" : "contract \(contractPeriod)"
+            , birthDate.isEmpty ? "" : String(localized: "born \(birthDate)")
+            , contractPeriod.isEmpty ? "" : String(localized: "contract \(contractPeriod)")
         ].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }

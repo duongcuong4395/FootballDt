@@ -146,14 +146,14 @@ struct squadView: View {
                 Image(systemName: "birthday.cake")
                     .accessibilityHidden(true)
                 Text(squad.nationality ?? "")
-                + Text(" (\(DateParser.convert(squad.dateOfBirth ?? "", to: "dd/MM/yyyy")))")
+                + Text(verbatim: " (\(DateParser.convert(squad.dateOfBirth ?? "", to: "dd/MM/yyyy")))")
             }
             .font(.caption2)
             
             HStack {
                 Image(systemName: "figure.arms.open")
                     .accessibilityHidden(true)
-                Text(squad.position ?? "")
+                Text((squad.position ?? "").localizedPosition)
             }
             .font(.caption2)
             
@@ -172,7 +172,7 @@ struct CoachView: View {
             if coach.hasName {
                 Text(coach.name ?? "")
                     .font(.caption.bold())
-                + Text(coach.birthDate.isEmpty ? "" : "(\(coach.birthDate))")
+                + Text(verbatim: coach.birthDate.isEmpty ? "" : "(\(coach.birthDate))")
                     .font(.caption2)
                 
                 if let nationality = coach.nationality, !nationality.isEmpty {

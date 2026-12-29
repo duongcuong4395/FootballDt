@@ -48,9 +48,13 @@ class AIAnalysisCoordinator: ObservableObject {
     /// Phiên phân tích đang chạy, giữ lại để hủy được
     private var analysisTask: Task<Void, Never>?
     
+    /// Ngôn ngữ của bài phân tích
+    private let language: AppLanguage
+    
     // MARK: - Initialization
-    init(aiManager: AIManager) {
+    init(aiManager: AIManager, language: AppLanguage = .current) {
         self.aiManager = aiManager
+        self.language = language
     }
     
     convenience init() {
@@ -114,7 +118,7 @@ class AIAnalysisCoordinator: ObservableObject {
         
         // Check 1: API Key exists
         guard await aiManager.hasValidKey() else {
-            await setState(.configurationRequired(reason: "The API Key has not been configured. Please add the Gemini API Key."))
+            await setState(.configurationRequired(reason: String(localized: "The API Key has not been configured. Please add the Gemini API Key.")))
             return false
         }
         
@@ -124,13 +128,13 @@ class AIAnalysisCoordinator: ObservableObject {
             
             // Check if the key is in a valid format
             if key.isEmpty || key.count < 20 {
-                await setState(.configurationRequired(reason: "The API key is invalid. Please check it again."))
+                await setState(.configurationRequired(reason: String(localized: "The API key is invalid. Please check it again.")))
                 return false
             }
             
             // Check 3: Key status
             if case .invalid = aiManager.keyStatus {
-                await setState(.configurationRequired(reason: "The API key is invalid or has expired."))
+                await setState(.configurationRequired(reason: String(localized: "The API key is invalid or has expired.")))
                 return false
             }
             
@@ -151,26 +155,8 @@ class AIAnalysisCoordinator: ObservableObject {
             await setState(.ready)
             return true
             
-        } catch let error as AIError {
-            let reason: String
-            switch error {
-            case .invalidAPIKey:
-                reason = "Invalid API Key. Please check your key again."
-            case .keyNotFound:
-                reason = "API Key not found. Please add a new key."
-            case .networkError(let message):
-                reason = "Connection error: \(message)"
-            case .timeout:
-                reason = "Connection timed out. Please check your internet connection and try again."
-            case .rateLimitExceeded:
-                reason = "The request limit has been exceeded. Please try again later."
-            default:
-                reason = "Error: \(error.localizedDescription)"
-            }
-            await setState(.configurationRequired(reason: reason))
-            return false
         } catch {
-            await setState(.configurationRequired(reason: "Unknown error: \(error.localizedDescription)"))
+            await setState(.configurationRequired(reason: error.aiMessage))
             return false
         }
     }
@@ -274,6 +260,10 @@ class AIAnalysisCoordinator: ObservableObject {
     ) -> String {
         var sections: [String] = []
         
+        func text(_ content: (vn: String, en: String)) -> String {
+            language == .vietnamese ? content.vn : content.en
+        }
+        
         let intro: (vn: String, en: String) = ("""
                 # ⚽ Phân Tích Trận Đấu Bóng Đá
                 
@@ -317,10 +307,10 @@ class AIAnalysisCoordinator: ObservableObject {
         )
         
         // Header
-        sections.append(intro.vn)
+        sections.append(text(intro))
         
         // Match Info
-        sections.append(matchInformation.vn)
+        sections.append(text(matchInformation))
         
         
         
@@ -337,11 +327,11 @@ class AIAnalysisCoordinator: ObservableObject {
                 """, """
             ## 📜 Head-to-Head History
 
-            **\(min(matches.count, 10)) last matches:**
+            **Last \(min(matches.count, 10)) matches:**
             """
             )
             
-            sections.append(historyOfConfrontation.vn)
+            sections.append(text(historyOfConfrontation))
             
             var encountersList = ""
             for (index, prevMatch) in matches.prefix(10).enumerated() {
@@ -352,8 +342,8 @@ class AIAnalysisCoordinator: ObservableObject {
                 encountersList += """
                 
                 \(index + 1). **\(prevMatch.homeTeam.name ?? "") \(homeScore) - \(awayScore) \(prevMatch.awayTeam.name ?? "")** \(result)
-                   - Ngày: \(prevMatch.eventTime)
-                   - Giải: \(prevMatch.competition.name)
+                   - \(text((vn: "Ngày", en: "Date"))): \(prevMatch.eventTime)
+                   - \(text((vn: "Giải", en: "Tournament"))): \(prevMatch.competition.name)
                 """
             }
             sections.append(encountersList)
@@ -381,22 +371,17 @@ class AIAnalysisCoordinator: ObservableObject {
                 
                 ### 📈 Summary Statistics
 
-                | Index | Number of Matches | Percentage |
-
+                | Metric | Matches | Percentage |
                 |--------|---------|-------|
-
                 | **Total Matches** | \(totalMatches) | 100% |
-
                 | Home Wins | \(homeWins) | \(totalMatches > 0 ? String(format: "%.1f%%", Double(homeWins)/Double(totalMatches)*100) : "0%") |
-
                 | Draws | \(draws) | \(totalMatches > 0 ? String(format: "%.1f%%", Double(draws)/Double(totalMatches)*100) : "0%") |
-
                 | Away Wins | \(awayWins) | \(totalMatches > 0 ? String(format: "%.1f%%", Double(awayWins)/Double(totalMatches)*100) : "0%") |
 
-                **Historical Trends:** (Home Wins > Away Wins? "Home team dominates" : (Away Wins > Home Wins? "Away team dominates" : "Equal balance of power"))
+                **Historical Trend:** \(homeWins > awayWins ? "Home team has the upper hand" : (awayWins > homeWins ? "Away team has the upper hand" : "Evenly matched"))
                 """)
                 
-                sections.append(summaryStatistics.vn)
+                sections.append(text(summaryStatistics))
             }
         }
         
@@ -459,9 +444,9 @@ class AIAnalysisCoordinator: ObservableObject {
 
         ### 3. 🎲 Detailed Prediction
         #### Predicted Result:
-        - **Result:** [Win at Home / Draw / Win Away]
-        - **Predicted Score:** [X-Y]
-        - **Reliability:** [High / Medium / Low]
+        - **Result:** [Home win / Draw / Away win]
+        - **Predicted Score:** [X-Y, home team's goals first, no team names]
+        - **Confidence:** [choose only one: High / Medium / Low]
 
         #### Reason:
         [Detailed explanation based on the analyzed factors]
@@ -473,12 +458,12 @@ class AIAnalysisCoordinator: ObservableObject {
         ---
 
         **Note:**
-        - Please answer in Vietnamese, using neat markdown formatting with appropriate emojis.
+        - Please answer in English, using neat markdown formatting with appropriate emojis.
         - Do not give betting suggestions, tips or odds.
         """)
         
         // Analysis Request
-        sections.append(analysisRequest.vn)
+        sections.append(text(analysisRequest))
         
         return sections.joined(separator: "\n")
     }
@@ -494,8 +479,8 @@ class AIAnalysisCoordinator: ObservableObject {
     }
     
     private func extractConfidence(from markdown: String) -> ConfidenceLevel {
-        // Cho phép markdown xen giữa, ví dụ "**Độ tin cậy:** Cao"
-        let pattern = #"tin\s*cậy[:\s*_\[]*(cao|trung\s*bình|thấp)"#
+        // Cho phép markdown xen giữa, ví dụ "**Độ tin cậy:** Cao" hoặc "**Confidence:** High"
+        let pattern = #"(?:tin\s*cậy|confidence(?:\s*level)?|reliability)[:\s*_\[]*(cao|trung\s*bình|thấp|high|medium|low)"#
         
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
               let match = regex.firstMatch(in: markdown, range: NSRange(markdown.startIndex..., in: markdown)),
@@ -504,8 +489,8 @@ class AIAnalysisCoordinator: ObservableObject {
         }
         
         switch markdown[levelRange].lowercased() {
-        case "cao": return .high
-        case "thấp": return .low
+        case "cao", "high": return .high
+        case "thấp", "low": return .low
         default: return .medium
         }
     }
@@ -561,11 +546,20 @@ struct MatchPrediction {
     let predictedScore: (home: Int, away: Int)?
 }
 
-enum MatchOutcome: String {
-    case homeWin = "Đội nhà thắng"
-    case draw = "Hòa"
-    case awayWin = "Đội khách thắng"
-    case uncertain = "Chưa Rõ"
+enum MatchOutcome {
+    case homeWin
+    case draw
+    case awayWin
+    case uncertain
+    
+    var title: String {
+        switch self {
+        case .homeWin: String(localized: "Home win")
+        case .draw: String(localized: "Draw")
+        case .awayWin: String(localized: "Away win")
+        case .uncertain: String(localized: "Uncertain")
+        }
+    }
     
     var emoji: String {
         switch self {
@@ -586,10 +580,18 @@ enum MatchOutcome: String {
     }
 }
 
-enum ConfidenceLevel: String {
-    case high = "Cao"
-    case medium = "Trung Bình"
-    case low = "Thấp"
+enum ConfidenceLevel {
+    case high
+    case medium
+    case low
+    
+    var title: String {
+        switch self {
+        case .high: String(localized: "High")
+        case .medium: String(localized: "Medium")
+        case .low: String(localized: "Low")
+        }
+    }
     
     var emoji: String {
         switch self {
@@ -609,11 +611,8 @@ enum AIAnalysisError: LocalizedError {
         switch self {
         case .configurationRequired(let reason):
             return reason
-        case .aiServiceError(.rateLimitExceeded):
-            // Gemini tính hạn mức riêng cho từng model
-            return "Rate limit exceeded. Please wait and try again, or choose another model in Configuration."
         case .aiServiceError(let error):
-            return error.localizedDescription
+            return error.aiMessage
         case .unknown(let message):
             return message
         }

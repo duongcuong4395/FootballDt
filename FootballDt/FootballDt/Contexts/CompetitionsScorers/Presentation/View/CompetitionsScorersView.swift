@@ -101,6 +101,9 @@ struct ListScorerView: View {
             Text("Goals")
         }
             .font(.caption2.bold())
+            // Tiếng Việt dài hơn, thu nhỏ một chút để không xuống dòng
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             // Mỗi dòng đã đọc tên cột kèm số
             .accessibilityHidden(true))
     }
@@ -149,13 +152,13 @@ struct PlayerItemForScorerView: View {
                     .font(.caption)
                 Text(player.nationality)
                     .font(.caption)
-                + Text(" (\(player.birthDate))")
+                + Text(verbatim: " (\(player.birthDate))")
                     .font(.caption)
             }
             HStack{
                 Image(systemName: "figure.arms.open") 
                     .font(.caption)
-                Text("\(player.section)")
+                Text(player.section.localizedPosition)
                     .font(.caption)
             }
             

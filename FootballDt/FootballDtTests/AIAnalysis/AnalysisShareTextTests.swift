@@ -45,7 +45,7 @@ struct AnalysisShareTextTests {
         
         Hòa
         
-        Nội dung do AI tạo, chỉ để tham khảo.
+        AI-generated content, for reference only.
         """)
     }
 }

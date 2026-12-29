@@ -141,7 +141,7 @@ struct ScoreSection: View {
         )
         .asButton(onTap)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(match.accessibilityText + (isFavorite ? ", favorite" : ""))
+        .accessibilityLabel(match.accessibilityText + (isFavorite ? String(localized: ", favorite") : ""))
         .accessibilityHint(onTap == nil ? "" : "Shows match options")
         .transition(.rotate3D())
     }

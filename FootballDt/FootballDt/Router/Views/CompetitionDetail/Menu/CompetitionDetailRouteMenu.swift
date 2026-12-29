@@ -21,10 +21,10 @@ extension CompetitionDetailRouteMenu: RouteMenu {
     
     var title: String {
         switch self {
-        case .Leaderboard: "Leaderboard"
-        case .Teams: "Teams"
-        case .Matches: "Matches"
-        case .Scorers: "Scorers"
+        case .Leaderboard: String(localized: "Leaderboard")
+        case .Teams: String(localized: "Teams")
+        case .Matches: String(localized: "Matches")
+        case .Scorers: String(localized: "Scorers")
         }
     }
     

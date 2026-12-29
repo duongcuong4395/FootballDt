@@ -33,12 +33,16 @@ final class FakeAIService: AIServiceProtocol, @unchecked Sendable {
 extension AIAnalysisCoordinator {
     /// Coordinator dùng service giả. Key chỉ nằm trong bộ nhớ, không đụng tới Keychain.
     @MainActor
-    static func fake(service: FakeAIService = FakeAIService(), hasKey: Bool = true) async -> AIAnalysisCoordinator {
+    static func fake(
+        service: FakeAIService = FakeAIService()
+        , hasKey: Bool = true
+        , language: AppLanguage = .vietnamese
+    ) async -> AIAnalysisCoordinator {
         let key = hasKey ? String(repeating: "k", count: 30) : nil
         let manager = AIManager(storage: MockAIStorage(initialKey: key), service: service)
         if hasKey {
             await waitUntil { manager.keyStatus == .valid }
         }
-        return AIAnalysisCoordinator(aiManager: manager)
+        return AIAnalysisCoordinator(aiManager: manager, language: language)
     }
 }

@@ -7,7 +7,7 @@ import Foundation
 
 /// Đọc kết quả và tỷ số dự đoán từ bài phân tích của AI.
 ///
-/// Chỉ đọc các dòng có nhãn dự đoán. Không thấy thì trả về nil, không suy ra từ chữ ở chỗ khác trong bài.
+/// Hiểu cả bài tiếng Việt và tiếng Anh. Chỉ đọc các dòng có nhãn dự đoán. Không thấy thì trả về nil, không suy ra từ chữ ở chỗ khác trong bài.
 struct MatchForecastParser {
     
     // Tên đội trong dòng được thay bằng hai ký hiệu này, để số trong tên (ví dụ "Schalke 04") không bị đọc là bàn thắng
@@ -16,14 +16,20 @@ struct MatchForecastParser {
     
     private static let score = #"(?<![\d/.\-])(\d{1,2})\s*[-–—]\s*(\d{1,2})(?![\d/]|-\d)"#
     
+    /// Đứng một mình ở đầu dòng: "Kết quả:", "Dự đoán", "Result:", "Prediction"
+    private static let resultLabel = #"^[^\p{L}]*(?:kết\s*quả(?:\s*dự\s*đoán)?|dự\s*đoán(?:\s*kết\s*quả)?|(?:predicted\s*)?(?:result|outcome)|prediction|forecast)(?=\s*(?:[:|]|$))"#
+    
+    /// Chữ "thắng" không bị phủ định
+    private static let win = #"(?<!không |not |n't |n’t |fail to |fails to )(?:thắng|(?<!\p{L})(?:wins?|winners?|victory|beats?|defeats?)(?!\p{L}))"#
+    
     private static let scoreLabels = [
-        #"(?:t[ỷỉ]\s*số\s*dự\s*đoán|dự\s*đoán\s*t[ỷỉ]\s*số)"#,
-        #"^[^\p{L}]*t[ỷỉ]\s*số(?:\s*chính\s*xác)?(?=\s*[:|])"#,
-        #"^[^\p{L}]*(?:kết\s*quả(?:\s*dự\s*đoán)?|dự\s*đoán(?:\s*kết\s*quả)?)(?=\s*(?:[:|]|$))"#
+        #"(?:t[ỷỉ]\s*số\s*dự\s*đoán|dự\s*đoán\s*t[ỷỉ]\s*số|predicted\s*score(?:line)?|score(?:line)?\s*prediction)"#,
+        #"^[^\p{L}]*(?:t[ỷỉ]\s*số(?:\s*chính\s*xác)?|(?:final\s*|correct\s*|exact\s*)?score(?:line)?)(?=\s*[:|])"#,
+        resultLabel
     ]
     
     private static let outcomeLabels = [
-        #"^[^\p{L}]*(?:kết\s*quả(?:\s*dự\s*đoán)?|dự\s*đoán(?:\s*kết\s*quả)?)(?=\s*(?:[:|]|$))"#
+        resultLabel
     ]
     
     private let teamNames: [(pattern: String, token: String)]
@@ -36,8 +42,8 @@ struct MatchForecastParser {
         let awayAliases = Self.aliases(for: awayNames)
         
         // Tên trùng ở cả hai đội (ví dụ "Manchester") không phân biệt được nên bỏ
-        let names = homeAliases.subtracting(awayAliases).union(["đội nhà", "chủ nhà"]).map { ($0, Self.home) }
-            + awayAliases.subtracting(homeAliases).union(["đội khách"]).map { ($0, Self.away) }
+        let names = homeAliases.subtracting(awayAliases).union(["đội nhà", "chủ nhà", "home team", "home"]).map { ($0, Self.home) }
+            + awayAliases.subtracting(homeAliases).union(["đội khách", "away team", "away"]).map { ($0, Self.away) }
         
         // Thay tên dài trước, để "Arsenal FC" không còn sót "FC"
         teamNames = names
@@ -100,7 +106,7 @@ struct MatchForecastParser {
         
         // Tiêu đề kiểu "Phân tích và dự đoán trận..." là tên cả bài, không phải mục dự đoán
         guard let start = lines.firstIndex(where: {
-            headingLevel($0) != nil && contains(#"dự\s*đoán"#, $0) && !contains(#"phân\s*tích"#, $0)
+            headingLevel($0) != nil && contains(#"dự\s*đoán|predict|forecast"#, $0) && !contains(#"phân\s*tích|analysis"#, $0)
         }), let level = headingLevel(lines[start]) else {
             return lines[...]
         }
@@ -108,7 +114,7 @@ struct MatchForecastParser {
         // Dừng ở mục kế tiếp, vì mục "Kịch bản thay thế" có thể ghi một tỷ số khác
         let end = lines[(start + 1)...].firstIndex {
             guard let next = headingLevel($0) else { return false }
-            return next <= level && !contains(#"dự\s*đoán|kết\s*quả|t[ỷỉ]\s*số"#, $0)
+            return next <= level && !contains(#"dự\s*đoán|kết\s*quả|t[ỷỉ]\s*số|predict|forecast|result|outcome|score"#, $0)
         } ?? lines.endIndex
         return lines[start..<end]
     }
@@ -148,7 +154,7 @@ struct MatchForecastParser {
             return (home: score.1, away: score.0)
         }
         // "Đội khách thắng 2 - 1": số lớn là của đội thắng
-        if let score = numbers(matching: "\(a)[^\(h)\(a)\\d]*thắng[^\(h)\\d]*" + Self.score, in: value) {
+        if let score = numbers(matching: "\(a)[^\(h)\(a)\\d]*\(Self.win)[^\(h)\\d]*" + Self.score, in: value) {
             return (home: min(score.0, score.1), away: max(score.0, score.1))
         }
         // "Đội nhà 2 - Đội khách 1"
@@ -170,9 +176,9 @@ struct MatchForecastParser {
             value.range(of: pattern, options: options)?.lowerBound
         }
         
-        let homeWin = position("\(h)[^\(h)\(a)]*(?<!không )thắng")
-        let awayWin = position("\(a)[^\(h)\(a)]*(?<!không )thắng")
-        let draw = position(#"(?<!\p{L})(?:hòa|hoà)(?!\p{L})"#)
+        let homeWin = position("\(h)[^\(h)\(a)]*\(Self.win)")
+        let awayWin = position("\(a)[^\(h)\(a)]*\(Self.win)")
+        let draw = position(#"(?<!\p{L})(?:hòa|hoà|draws?|tie)(?!\p{L})"#)
         
         switch (homeWin, awayWin, draw) {
         case (.some, .some, _):
@@ -185,8 +191,8 @@ struct MatchForecastParser {
             return .draw
         case (nil, nil, nil):
             // "Chiến thắng thuộc về Đội nhà"
-            if position("(?<!không )thắng[^\(h)\(a)]*\(h)") != nil { return .homeWin }
-            if position("(?<!không )thắng[^\(h)\(a)]*\(a)") != nil { return .awayWin }
+            if position("\(Self.win)[^\(h)\(a)]*\(h)") != nil { return .homeWin }
+            if position("\(Self.win)[^\(h)\(a)]*\(a)") != nil { return .awayWin }
             return nil
         }
     }

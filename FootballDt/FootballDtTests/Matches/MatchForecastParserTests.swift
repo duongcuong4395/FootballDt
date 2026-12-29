@@ -68,10 +68,44 @@ struct MatchForecastParserTests {
         """, .homeWin, nil, nil)
     }
     
+    @Test("Đọc được bài tiếng Anh")
+    func english() {
+        expect("**Predicted Score:** 2-1", .homeWin, 2, 1)
+        expect("Score prediction: Arsenal 1 – 1 Schalke 04", .draw, 1, 1)
+        expect("- Final score: 0 - 2", .awayWin, 0, 2)
+        expect("Predicted score: Schalke 04 1 - 2 Arsenal", .homeWin, 2, 1)
+        expect("Predicted score: Schalke 04 to win 2 - 1", .awayWin, 1, 2)
+        
+        expect("**Result:** Home win", .homeWin, nil, nil)
+        expect("Result: Away win", .awayWin, nil, nil)
+        expect("Outcome: Draw", .draw, nil, nil)
+        expect("Prediction: Arsenal beat Schalke 04", .homeWin, nil, nil)
+        expect("Result: Victory for Schalke 04", .awayWin, nil, nil)
+        expect("Result: Home win\nPredicted score: 0 - 2", .homeWin, nil, nil)
+        
+        expect("""
+        # Football Match Analysis
+        ### 3. 🎲 Detailed Prediction
+        #### Predicted Result:
+        - **Result:** Home win
+        - **Predicted Score:** 2-0
+        ### 4. ⚠️ Risks & Variables
+        - Predicted score if a player is sent off: 1-1
+        """, .homeWin, 2, 0)
+    }
+    
+    @Test("Đội không thắng thì không tính là thắng", arguments: [
+        "Result: Arsenal will not win", "Result: Arsenal won't win", "Kết quả: Arsenal không thắng"
+    ])
+    func negated(markdown: String) {
+        #expect(parser.prediction(from: markdown) == nil)
+    }
+    
     @Test("Không có dòng dự đoán thì không đoán bừa", arguments: [
         ""
         , "Lần gặp trước Arsenal thắng 3 - 0."
         , "Trận đấu diễn ra ngày 26-12-2026."
+        , "In their last meeting Arsenal won 3 - 0."
     ])
     func noPrediction(markdown: String) {
         #expect(parser.prediction(from: markdown) == nil)
