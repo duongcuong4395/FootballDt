@@ -1854,6 +1854,126 @@
           }
         }
       }
+    },
+    "Before you use AI analysis" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trước khi dùng phân tích AI"
+          }
+        }
+      }
+    },
+    "The analysis is written by Google Gemini, using your own API key." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bài phân tích do Google Gemini viết, dùng API key của chính bạn."
+          }
+        }
+      }
+    },
+    "The app sends Google the match you choose: teams, competition, country, kick-off time, round and past meetings." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App gửi cho Google thông tin trận bạn chọn: hai đội, giải, quốc gia, giờ đấu, vòng đấu và lịch sử đối đầu."
+          }
+        }
+      }
+    },
+    "The app does not add your name, email or location." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App không gửi kèm tên, email hay vị trí của bạn."
+          }
+        }
+      }
+    },
+    "With a free API key, Google may use this content to improve its products, and people may review it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Với API key miễn phí, Google có thể dùng nội dung này để cải thiện sản phẩm, và có thể có người đọc nó."
+          }
+        }
+      }
+    },
+    "AI can be wrong. Use the analysis for reference only." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI có thể sai. Chỉ dùng bài phân tích để tham khảo."
+          }
+        }
+      }
+    },
+    "Google requires Gemini API users to be 18 or older." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google yêu cầu người dùng Gemini API từ 18 tuổi trở lên."
+          }
+        }
+      }
+    },
+    "Gemini API terms" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điều khoản Gemini API"
+          }
+        }
+      }
+    },
+    "I am 18 or older and I agree" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tôi đủ 18 tuổi và đồng ý"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để sau"
+          }
+        }
+      }
+    },
+    "Withdraw consent" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rút lại đồng ý"
+          }
+        }
+      }
+    },
+    "The app stops sending data to Gemini until you agree again. Your API key stays on this device." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App ngừng gửi dữ liệu cho Gemini cho tới khi bạn đồng ý lại. API key vẫn được giữ trên máy này."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

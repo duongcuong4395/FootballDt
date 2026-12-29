@@ -37,12 +37,30 @@ extension AIAnalysisCoordinator {
         service: FakeAIService = FakeAIService()
         , hasKey: Bool = true
         , language: AppLanguage = .vietnamese
+        , consent: AIConsentStore = .inMemory(granted: true)
     ) async -> AIAnalysisCoordinator {
         let key = hasKey ? String(repeating: "k", count: 30) : nil
         let manager = AIManager(storage: MockAIStorage(initialKey: key), service: service)
         if hasKey {
             await waitUntil { manager.keyStatus == .valid }
         }
-        return AIAnalysisCoordinator(aiManager: manager, language: language)
+        return AIAnalysisCoordinator(aiManager: manager, language: language, consent: consent)
     }
+}
+
+extension AIConsentStore {
+    /// Không đụng tới UserDefaults thật
+    static func inMemory(granted: Bool) -> AIConsentStore {
+        let store = AIConsentStore(defaults: MemoryDefaults())
+        if granted { store.grant() }
+        return store
+    }
+}
+
+private final class MemoryDefaults: UserDefaults {
+    private var values: [String: Int] = [:]
+    
+    override func integer(forKey key: String) -> Int { values[key] ?? 0 }
+    override func set(_ value: Int, forKey key: String) { values[key] = value }
+    override func removeObject(forKey key: String) { values[key] = nil }
 }

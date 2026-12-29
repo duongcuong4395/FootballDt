@@ -18,7 +18,7 @@ struct GeminiRequestTests {
     private func coordinator() async -> AIAnalysisCoordinator {
         let manager = AIManager(storage: MockAIStorage(initialKey: Self.key), service: GeminiAIService())
         await waitUntil { manager.keyStatus == .valid }
-        return AIAnalysisCoordinator(aiManager: manager)
+        return AIAnalysisCoordinator(aiManager: manager, consent: .inMemory(granted: true))
     }
     
     private func message(_ coordinator: AIAnalysisCoordinator) -> String? {

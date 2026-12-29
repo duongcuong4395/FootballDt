@@ -127,6 +127,15 @@ struct AIConfigurationSheet: View {
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
+        // Lưu key, kiểm tra kết nối và tải danh sách model đều gọi Gemini, nên cũng cần đồng ý trước
+        if coordinator.hasConsent {
+            configurationView
+        } else {
+            AIConsentView(onAgree: coordinator.grantConsent, onDecline: { dismiss() })
+        }
+    }
+    
+    private var configurationView: some View {
         NavigationStack {
             Form {
                 // Status Section
@@ -238,6 +247,13 @@ struct AIConfigurationSheet: View {
                         }
                         .disabled(isValidating)
                     }
+                }
+                
+                Section {
+                    Button("Withdraw consent", role: .destructive, action: coordinator.revokeConsent)
+                        .disabled(isValidating)
+                } footer: {
+                    Text("The app stops sending data to Gemini until you agree again. Your API key stays on this device.")
                 }
             }
             .navigationTitle("AI Configuration")

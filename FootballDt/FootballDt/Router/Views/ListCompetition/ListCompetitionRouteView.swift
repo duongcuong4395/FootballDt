@@ -30,6 +30,8 @@ struct ListCompetitionRouteView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom) { DataSourceView() }
     }
     
     func tappedCompetition(_ competition: Competition) {
@@ -40,6 +42,22 @@ struct ListCompetitionRouteView: View {
     
 }
 
+/// Dòng ghi nguồn mà điều khoản football-data.org (mục 7.1) bắt buộc.
+/// Giữ nguyên câu tiếng Anh, không dịch.
+struct DataSourceView: View {
+    static let attribution = "Football data provided by the Football-Data.org API"
+    
+    var body: some View {
+        Link(destination: URL(string: "https://www.football-data.org")!) {
+            Text(verbatim: Self.attribution)
+                .font(.caption2)
+                .foregroundStyle(Color.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+        }
+        .background(.bar)
+    }
+}
 
 struct ListCompetitionView: View {
     @EnvironmentObject var listCompetitionVM: ListCompetitionViewModel

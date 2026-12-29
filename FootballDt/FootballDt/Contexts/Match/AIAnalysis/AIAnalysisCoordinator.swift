@@ -32,6 +32,8 @@ class AIAnalysisCoordinator: ObservableObject {
     // MARK: - State
     enum CoordinatorState {
         case idle
+        /// Người dùng chưa đồng ý gửi dữ liệu cho Gemini
+        case consentRequired
         case checkingConfiguration
         case configurationRequired(reason: String)
         case ready
@@ -51,10 +53,13 @@ class AIAnalysisCoordinator: ObservableObject {
     /// Ngôn ngữ của bài phân tích
     private let language: AppLanguage
     
+    private let consent: AIConsentStore
+    
     // MARK: - Initialization
-    init(aiManager: AIManager, language: AppLanguage = .current) {
+    init(aiManager: AIManager, language: AppLanguage = .current, consent: AIConsentStore = AIConsentStore()) {
         self.aiManager = aiManager
         self.language = language
+        self.consent = consent
     }
     
     convenience init() {
@@ -69,6 +74,24 @@ class AIAnalysisCoordinator: ObservableObject {
             )
         )
         self.init(aiManager: manager)
+    }
+    
+    // MARK: - Consent
+    
+    var hasConsent: Bool { consent.isGranted }
+    
+    @MainActor
+    func grantConsent() {
+        objectWillChange.send()
+        consent.grant()
+    }
+    
+    /// Rút lại đồng ý và dừng bài đang viết, nếu có
+    @MainActor
+    func revokeConsent() {
+        objectWillChange.send()
+        consent.revoke()
+        cancelAnalysis()
     }
     
     // MARK: - Session Control
@@ -97,6 +120,12 @@ class AIAnalysisCoordinator: ObservableObject {
         _ match: Match,
         matchesByHeadToHead: MatchesByHeadToHead? = nil
     ) async {
+        // Phải đứng trước mọi bước khác, vì kiểm tra cấu hình cũng có thể gọi Gemini
+        guard hasConsent else {
+            await setState(.consentRequired)
+            return
+        }
+        
         // Step 1: Check Configuration
         guard await validateConfiguration() else {
             return

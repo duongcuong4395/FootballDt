@@ -69,6 +69,15 @@ struct UnifiedAnalysisView: View {
         case .idle, .checkingConfiguration:
             checkingView
             
+        case .consentRequired:
+            AIConsentView(
+                onAgree: {
+                    coordinator.grantConsent()
+                    startAnalysis()
+                }
+                , onDecline: { dismiss() }
+            )
+            
         case .configurationRequired(let reason):
             configurationRequiredView(reason: reason)
             
