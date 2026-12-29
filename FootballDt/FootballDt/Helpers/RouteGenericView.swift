@@ -90,11 +90,14 @@ struct MenuRouteView<T: RouteMenu & RawRepresentable>: View where T.RawValue == 
                     animationID: animation,
                     animationName: animationName
                 ))
-                .onTapGesture {
+                .contentShape(Rectangle())
+                .asButton {
                     withAnimation {
                         menu = item
                     }
                 }
+                .accessibilityLabel(item.title)
+                .accessibilityAddTraits(menu == item ? .isSelected : [])
                 .id(item)
             }
         }
@@ -148,6 +151,7 @@ struct RouteHeaderView<Content: View>: View {
                 Image(systemName: "chevron.left")
                     .font(.title2)
             })
+            .accessibilityLabel("Back")
             
             contentView
             Spacer()

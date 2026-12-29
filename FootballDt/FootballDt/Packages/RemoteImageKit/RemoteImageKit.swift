@@ -9,6 +9,7 @@ import SwiftUI
 import SDWebImageSwiftUI
 
 /// Ảnh tải từ mạng, dùng cho cả PNG/JPG/WebP và SVG.
+/// VoiceOver bỏ qua ảnh, vì tên luôn nằm ngay bên cạnh; nơi chỉ có ảnh thì tự đặt nhãn.
 /// SDWebImage tự nhận định dạng từ dữ liệu; SVG cần `SDImageSVGCoder` đăng ký trong `FootballDtApp`.
 struct RemoteImageView: View {
 
@@ -19,6 +20,12 @@ struct RemoteImageView: View {
     var fallbackSystemImage: String = "photo"
     
     var body: some View {
+        content
+            .accessibilityHidden(true)
+    }
+    
+    @ViewBuilder
+    private var content: some View {
         if let urlString {
             WebImage(url: URL(string: urlString)) { phase in
                 switch phase {

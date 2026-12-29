@@ -109,9 +109,10 @@ struct ItemBuilderForCompetitionTeam: ItemBuilder {
             .font(.body)
             .padding(10)
             .themedBackground(.button())
-            .onTapGesture {
+            .asButton {
                 send(.viewDetail(for: item))
-            })
+            }
+            .accessibilityLabel("Details of \(item.displayName)"))
     }
 }
 
@@ -162,6 +163,7 @@ struct TeamItemView: View {
                     HStack {
                         Image(systemName: "mappin.and.ellipse")
                             .font(.caption2)
+                            .accessibilityHidden(true)
                         Text(team.address ?? "")
                             .font(.caption2)
                     }
@@ -170,6 +172,7 @@ struct TeamItemView: View {
                     HStack {
                         Image(systemName: "sportscourt")
                             .font(.caption2)
+                            .accessibilityHidden(true)
                         Text(team.venue ?? "")
                             .font(.caption2)
                     }
@@ -181,6 +184,8 @@ struct TeamItemView: View {
                                 VStack {
                                     RemoteImageView(urlString: competition.emblem ?? "", size: 40)
                                 }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(competition.name)
                             }
                         }
                         .padding(0)
@@ -190,7 +195,7 @@ struct TeamItemView: View {
             }
             .padding(0)
         }
-        
+        .accessibilityElement(children: .combine)
     }
 }
 

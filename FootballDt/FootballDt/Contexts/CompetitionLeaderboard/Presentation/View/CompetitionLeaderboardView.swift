@@ -43,6 +43,7 @@ import SwiftUI
                              ForEach (rankings, id: \.id) { ranking in
                                  VStack {
                                      Text(ranking.group ?? "")
+                                         .accessibilityAddTraits(.isHeader)
                                      RankingsView(listRank: ranking.rankings, hasEffectOnApear: false)
                                  }
                                  .id(ranking.id)
@@ -113,14 +114,16 @@ struct RankingsView: View {
             ItemRankView(
                 rank: rank, hasColumns: true
                 , isVisible: $showModels.indices.indices.contains(index) ? $showModels[index] : .constant(false)
-                , delay: Double(index) * 0.03)
+                , delay: Double(index) * 0.03
+                , onTap: { showDetail(of: rank.team) })
             .foregroundColor(positionColor(rank.position))
-            .onTapGesture {
-                teamVM.loadTeamDetail(for: rank.team)
-                withAnimation(.spring()) {
-                    router.navigationTeamDetail()
-                }
-            }
+        }
+    }
+    
+    private func showDetail(of team: Team) {
+        teamVM.loadTeamDetail(for: team)
+        withAnimation(.spring()) {
+            router.navigationTeamDetail()
         }
     }
     
@@ -148,6 +151,8 @@ struct RankingsView: View {
             Text("P")
         }
             .font(.caption2.bold())
+            // Mỗi dòng đã đọc tên cột kèm số
+            .accessibilityHidden(true)
         )
     }
     
@@ -159,23 +164,36 @@ struct ItemRankView: View {
     
     @Binding var isVisible: Bool
     var delay: Double
+    var onTap: () -> Void
     
+    // Mỗi ô là một ô riêng của lưới nên không bọc cả dòng trong Button được.
+    // Với VoiceOver, ô tên đội đại diện cả dòng, các ô số được ẩn.
     var body: some View {
         Group {
             Text("\(rank.position)")
                 .font(.caption2.bold())
+                .accessibilityHidden(true)
             HStack {
                 RemoteImageView(urlString: rank.team.crest ?? "", size: 35)
                 Text(rank.team.shortName ?? "")
                     .font(.caption.bold())
                 Spacer()
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(rank.accessibilityText)
+            .accessibilityHint("Opens team details")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default, onTap)
             
-            Text("\(rank.won)").font(.caption2)
-            Text("\(rank.draw)").font(.caption2)
-            Text("\(rank.lost)").font(.caption2)
-            Text("\(rank.points)").font(.caption2.bold())
+            Group {
+                Text("\(rank.won)").font(.caption2)
+                Text("\(rank.draw)").font(.caption2)
+                Text("\(rank.lost)").font(.caption2)
+                Text("\(rank.points)").font(.caption2.bold())
+            }
+            .accessibilityHidden(true)
         }
         .slideInEffect(isVisible: $isVisible, delay: delay, direction: .leftToRight)
+        .onTapGesture(perform: onTap)
     }
 }

@@ -123,6 +123,7 @@ struct ErrorView: View {
             Image(systemName: "exclamationmark.triangle")
                 .font(.system(size: 50))
                 .foregroundColor(.orange)
+                .accessibilityHidden(true)
             
             Text("Oops! Something went wrong")
                 .font(.headline)
@@ -157,6 +158,7 @@ struct EmptyStateView: View {
             Image(systemName: "tray")
                 .font(.system(size: 50))
                 .foregroundColor(.secondary)
+                .accessibilityHidden(true)
             
             Text(message)
                 .font(.headline)

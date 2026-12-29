@@ -99,7 +99,10 @@ struct ListScorerView: View {
             Text("Penalties")
             Text("Assists")
             Text("Goals")
-        }.font(.caption2.bold()))
+        }
+            .font(.caption2.bold())
+            // Mỗi dòng đã đọc tên cột kèm số
+            .accessibilityHidden(true))
     }
 }
 
@@ -117,10 +120,15 @@ struct ScorerItemView: View {
                 TeamItemForScorerView(team: scorer.team)
                     .padding(0)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(scorer.accessibilityText)
             
-            Text("\(scorer.penalties ?? 0)").font(.caption)
-            Text("\(scorer.assists ?? 0)").font(.caption)
-            Text("\(scorer.goals)").font(.caption.bold())
+            Group {
+                Text("\(scorer.penalties ?? 0)").font(.caption)
+                Text("\(scorer.assists ?? 0)").font(.caption)
+                Text("\(scorer.goals)").font(.caption.bold())
+            }
+            .accessibilityHidden(true)
         }
         .slideInEffect(isVisible: $isVisible, delay: delay, direction: .leftToRight)
     }

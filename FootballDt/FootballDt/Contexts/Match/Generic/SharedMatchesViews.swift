@@ -230,6 +230,7 @@ struct ResultSetInfoView: View {
             }
         }
         .padding(.vertical, 5)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -271,11 +272,12 @@ struct CompetitionTabsView: View {
                         animationID: animation,
                         animationName: "MatchByCompetitionMenu"
                     ))
-                    .onTapGesture {
+                    .asButton {
                         withAnimation(.spring()) {
                             selectedIndex = index
                         }
                     }
+                    .accessibilityAddTraits(selectedIndex == index ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 5)
@@ -382,13 +384,14 @@ struct MatchMenuView: View {
                 }
             }
             
-            MenuButton(icon: match.notify ? "bell.fill" : "bell", text: "Notification") {
+            MenuButton(icon: match.notify ? "bell.fill" : "bell", text: "Notification", isOn: match.notify) {
                 onEventMatch(.toggleNotify(for: match))
             }
             
             MenuButton(
                 icon: match.like ? "heart.fill" : "heart",
-                text: "Favorite"
+                text: "Favorite",
+                isOn: match.like
             ) {
                 onEventMatch(.toggleLike(for: match))
             }
@@ -403,6 +406,8 @@ struct MatchMenuView: View {
 struct MenuButton: View {
     let icon: String
     let text: String
+    /// Trạng thái bật của nút bật/tắt, vì mắt chỉ thấy qua biểu tượng tô đặc
+    var isOn: Bool = false
     let action: () -> Void
     
     var body: some View {
@@ -411,8 +416,11 @@ struct MenuButton: View {
                 .font(.caption)
             Text(text)
         }
+        .contentShape(Rectangle())
+        .asButton(action)
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
         .presentationBackground(.clear)
-        .onTapGesture(perform: action)
     }
 }
 
@@ -424,6 +432,7 @@ struct EmptyMatchesView: View {
             Image(systemName: "sportscourt")
                 .font(.system(size: 50))
                 .foregroundColor(.secondary)
+                .accessibilityHidden(true)
             Text("No matches found")
                 .font(.headline)
                 .foregroundColor(.secondary)

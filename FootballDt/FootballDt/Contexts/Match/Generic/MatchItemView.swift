@@ -36,9 +36,7 @@ struct MatchItemContent: View {
                     hasWinner: match.score.winner != nil,
                     isVisible: isVisible,
                     delay: delay,
-                    onTap: {
-                        onEventTeam?(.viewDetail(for: match.homeTeam))
-                    }
+                    onTap: onEventTeam.map { send in { send(.viewDetail(for: match.homeTeam)) } }
                 )
                 
                 Spacer()
@@ -52,6 +50,8 @@ struct MatchItemContent: View {
                     animation: animation,
                     onTap: onMenuTap
                 )
+                // Đọc trận đấu trước, rồi mới tới nút của hai đội
+                .accessibilitySortPriority(1)
                 
                 Spacer()
                 
@@ -62,15 +62,15 @@ struct MatchItemContent: View {
                     hasWinner: match.score.winner != nil,
                     isVisible: isVisible,
                     delay: delay,
-                    onTap: {
-                        onEventTeam?(.viewDetail(for: match.awayTeam))
-                    }
+                    onTap: onEventTeam.map { send in { send(.viewDetail(for: match.awayTeam)) } }
                 )
             }
             .overlay(alignment: .topLeading) {
                 EventTimeLabel(eventTime: match.eventTime)
+                    .accessibilityHidden(true)
             }
         }
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -82,7 +82,7 @@ struct TeamSection: View {
     let hasWinner: Bool
     let isVisible: Binding<Bool>
     let delay: Double
-    let onTap: () -> Void
+    let onTap: (() -> Void)?
     
     private var frameWidth: CGFloat {
         UIScreen.main.bounds.width/2 - (hasWinner ? 75 : 75)
@@ -94,8 +94,12 @@ struct TeamSection: View {
             .overlay(alignment: kindTeam == .HomeTeam ? .leading : .trailing) {
                 TeamBadgeView(teamUrl: team.crest ?? "")
             }
+            .asButton(onTap)
+            .accessibilityLabel(team.displayName)
+            .accessibilityHint("Opens team details")
+            // Không bấm được thì tên đội đã có trong câu đọc của trận
+            .accessibilityHidden(onTap == nil)
             .slideInEffect(isVisible: isVisible, delay: delay, direction: kindTeam == .HomeTeam ? .leftToRight : .rightToLeft)
-            .onTapGesture(perform: onTap)
     }
 }
 
@@ -139,10 +143,11 @@ struct ScoreSection: View {
                 isAnimated: false
             )
         )
+        .asButton(onTap)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(match.accessibilityText)
+        .accessibilityHint(onTap == nil ? "" : "Shows match options")
         .transition(.rotate3D())
-        .onTapGesture {
-            onTap?()
-        }
     }
 }
 

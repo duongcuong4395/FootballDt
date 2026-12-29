@@ -51,7 +51,7 @@ struct ListCompetitionView: View {
             CompetitionItemView(competition: competition, imageSize: 100)
                 .padding(0)
                 //.modifier(RotateOnAppearModifier_New(angle: -60, duration: 1, direction: .leftToRight))
-                .onTapGesture {
+                .asButton {
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                                         tappedCompetition(competition)
                                     }
@@ -77,6 +77,7 @@ struct CompetitionItemView: View {
                 }
                 Text(competition.name)
                     .font(.body.bold())
+                    .accessibilityAddTraits(.isHeader)
                     .transition(.opacity.combined(with: .move(edge: .leading)))
                 
                 Spacer()
@@ -142,6 +143,7 @@ struct AreaItemView: View {
                 .font(.caption)
                 .shadow(color: Color.blue, radius: 5, x: 0, y: 0)
                 .frame(width: imageSize, height: imageSize)
+                .accessibilityHidden(true)
         }
         
         if showName {

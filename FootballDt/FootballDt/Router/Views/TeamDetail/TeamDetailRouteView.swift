@@ -52,6 +52,7 @@ struct TeamDetailRouteHeaderView: View {
             VStack(alignment: .leading) {
                 Text(team.shortName ?? "")
                     .font(.body.bold())
+                    .accessibilityAddTraits(.isHeader)
                 
             }
         }

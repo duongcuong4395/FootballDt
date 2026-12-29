@@ -19,9 +19,11 @@ struct TeamDetailView: View {
                         VStack(alignment: .leading) {
                             HStack {
                                 Image(systemName: "person.bust")
+                                    .accessibilityHidden(true)
                                 Text("Coach:")
                             }
                             .font(.body.bold())
+                            .accessibilityAddTraits(.isHeader)
                             
                             CoachView(coach: coach)
                                 .padding(0)
@@ -34,12 +36,15 @@ struct TeamDetailView: View {
                     
                     Text("Running competitions:")
                         .font(.body.bold())
+                        .accessibilityAddTraits(.isHeader)
                     if let runningCompetitions = team.runningCompetitions {
                         HStack(spacing: 30) {
                             ForEach(runningCompetitions, id: \.id) { competition in
                                 VStack {
                                     RemoteImageView(urlString: competition.emblem ?? "", size: 50)
                                 }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(competition.name)
                             }
                         }
                         .padding(0)
@@ -49,6 +54,7 @@ struct TeamDetailView: View {
                 Section {
                     Text("Squad:")
                         .font(.body.bold())
+                        .accessibilityAddTraits(.isHeader)
                     
                     ListSquadView(listSquad: team.squad ?? [])
                         .padding(0)
@@ -73,6 +79,7 @@ struct TeamDetailView: View {
             HStack {
                 Image(systemName: "mappin.and.ellipse")
                     .font(.caption2)
+                    .accessibilityHidden(true)
                 Text(team.address ?? "")
                     .font(.caption2)
             }
@@ -81,6 +88,7 @@ struct TeamDetailView: View {
             HStack {
                 Image(systemName: "sportscourt")
                     .font(.caption2)
+                    .accessibilityHidden(true)
                 Text(team.venue ?? "")
                     .font(.caption2)
             }
@@ -88,6 +96,7 @@ struct TeamDetailView: View {
             
             
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -135,6 +144,7 @@ struct squadView: View {
             
             HStack {
                 Image(systemName: "birthday.cake")
+                    .accessibilityHidden(true)
                 Text(squad.nationality ?? "")
                 + Text(" (\(DateParser.convert(squad.dateOfBirth ?? "", to: "dd/MM/yyyy")))")
             }
@@ -142,12 +152,14 @@ struct squadView: View {
             
             HStack {
                 Image(systemName: "figure.arms.open")
+                    .accessibilityHidden(true)
                 Text(squad.position ?? "")
             }
             .font(.caption2)
             
         }
         .padding(0)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -165,16 +177,19 @@ struct CoachView: View {
             HStack {
                 Image(systemName: "map")
                     .font(.caption2)
+                    .accessibilityHidden(true)
                 Text(coach.nationality ?? "")
                     .font(.caption2)
             }
             HStack {
                 Image(systemName: "pencil.and.list.clipboard")
                     .font(.caption2)
+                    .accessibilityHidden(true)
                 Text("\(DateParser.convert(coach.contract?.start ?? "", to: "MM/yyyy")) - \(DateParser.convert(coach.contract?.until ?? "", to: "MM/yyyy"))")
                     .font(.caption2)
             }
         }
-        
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(coach.accessibilityText)
     }
 }

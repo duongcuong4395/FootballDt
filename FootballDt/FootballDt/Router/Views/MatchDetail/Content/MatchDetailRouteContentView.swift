@@ -42,6 +42,7 @@ struct TeamDetailByMatch: View {
         VStack {
             if let coach = team.coach {
                 CoachView(coach: coach)
+                    .accessibilityLabel("\(team.displayName), \(coach.accessibilityText)")
             }
             ScrollView(showsIndicators: false) {
                 if let squad = team.squad {
@@ -49,5 +50,7 @@ struct TeamDetailByMatch: View {
                 }
             }
         }
+        // Đọc hết cột của một đội rồi mới sang đội kia
+        .accessibilityElement(children: .contain)
     }
 }

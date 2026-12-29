@@ -186,6 +186,7 @@ public struct PaginationControls: View {
             }
             .disabled(!state.hasPrevious)
             .opacity(state.hasPrevious ? 1 : 0.3)
+            .accessibilityLabel("Previous page")
             
             Spacer()
             
@@ -194,6 +195,8 @@ public struct PaginationControls: View {
                 Button(action: { showPagePicker = true }) {
                     pageIndicatorContent
                 }
+                .accessibilityLabel("Page \(state.currentPage) of \(state.totalPages)")
+                .accessibilityHint("Chooses a page")
                 .sheet(isPresented: $showPagePicker) {
                     PagePickerView(
                         currentPage: state.currentPage,
@@ -219,6 +222,7 @@ public struct PaginationControls: View {
             }
             .disabled(!state.hasNext)
             .opacity(state.hasNext ? 1 : 0.3)
+            .accessibilityLabel("Next page")
         }
         .animation(.easeInOut(duration: 0.2), value: state)
     }

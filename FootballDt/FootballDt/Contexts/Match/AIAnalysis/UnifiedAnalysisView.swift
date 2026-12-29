@@ -114,6 +114,7 @@ struct UnifiedAnalysisView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 60))
                     .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
                     .padding(.top, 40)
                 
                 // Title
@@ -211,6 +212,7 @@ struct UnifiedAnalysisView: View {
             
             Spacer()
         }
+        .accessibilityElement(children: .combine)
     }
     
     // MARK: - Preparing View
@@ -245,8 +247,10 @@ struct UnifiedAnalysisView: View {
                     HStack {
                         Image(systemName: "brain.head.profile")
                             .foregroundStyle(.blue)
+                            .accessibilityHidden(true)
                         Text("AI is Analyzing")
                             .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
                         Spacer()
                         Text("\(Int(progress * 100))%")
                             .font(.caption)
@@ -267,15 +271,20 @@ struct UnifiedAnalysisView: View {
                         HStack {
                             Image(systemName: "doc.text.fill")
                                 .foregroundStyle(.green)
+                                .accessibilityHidden(true)
                             Text("Analysis Results")
                                 .font(.headline)
+                                .accessibilityAddTraits(.isHeader)
                             Spacer()
                             if !coordinator.isStreamComplete {
                                 ProgressView()
                                     .scaleEffect(0.7)
+                                    .accessibilityHidden(true)
                             } else {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundStyle(.green)
+                                    .accessibilityLabel("Done")
+                                    .accessibilityRemoveTraits(.isSelected)
                             }
                         }
                         
@@ -337,8 +346,10 @@ struct UnifiedAnalysisView: View {
                     HStack {
                         Image(systemName: "doc.richtext.fill")
                             .foregroundStyle(.blue)
+                            .accessibilityHidden(true)
                         Text("Detailed Analysis")
                             .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
                         Spacer()
                         Text(formatDate(result.analyzedAt))
                             .font(.caption)
@@ -393,6 +404,7 @@ struct UnifiedAnalysisView: View {
             Image(systemName: "exclamationmark.octagon.fill")
                 .font(.system(size: 60))
                 .foregroundStyle(.red)
+                .accessibilityHidden(true)
             
             VStack(spacing: 8) {
                 Text("Phân Tích Thất Bại")
@@ -517,6 +529,7 @@ struct UnifiedAnalysisView: View {
         .padding()
         .background(Color(.secondarySystemGroupedBackground))
         .cornerRadius(12)
+        .accessibilityElement(children: .combine)
     }
     
     private func predictionCard(prediction: MatchPrediction, confidence: ConfidenceLevel) -> some View {
@@ -524,13 +537,16 @@ struct UnifiedAnalysisView: View {
             HStack {
                 Image(systemName: "star.fill")
                     .foregroundStyle(.yellow)
+                    .accessibilityHidden(true)
                 Text("Forecast")
                     .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
             }
             
             HStack(spacing: 16) {
                 Text(prediction.outcome.emoji)
                     .font(.system(size: 50))
+                    .accessibilityHidden(true)
                 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(prediction.outcome.rawValue)
@@ -542,10 +558,12 @@ struct UnifiedAnalysisView: View {
                             .font(.title2)
                             .fontWeight(.bold)
                             .foregroundStyle(.blue)
+                            .accessibilityLabel("Predicted score \(score.home) to \(score.away)")
                     }
                     
                     HStack(spacing: 4) {
                         Text(confidence.emoji)
+                            .accessibilityHidden(true)
                         Text("Reliability: \(confidence.rawValue)")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)

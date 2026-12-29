@@ -133,11 +133,13 @@ struct AIConfigurationSheet: View {
                     HStack {
                         Image(systemName: statusIcon)
                             .foregroundStyle(statusColor)
+                            .accessibilityHidden(true)
                         Text("Status")
                         Spacer()
                         Text(statusText)
                             .foregroundStyle(.secondary)
                     }
+                    .accessibilityElement(children: .combine)
                     
                     if let message = validationMessage {
                         Text(message)
@@ -176,6 +178,7 @@ struct AIConfigurationSheet: View {
                                 Spacer()
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundStyle(.green)
+                                    .accessibilityHidden(true)
                             }
                             
                             Button("Change API Key") {
@@ -223,6 +226,7 @@ struct AIConfigurationSheet: View {
                         Button(action: testConnection) {
                             HStack {
                                 Image(systemName: "checkmark.circle")
+                                    .accessibilityHidden(true)
                                 Text("Check the connection")
                                 Spacer()
                                 if isValidating {
