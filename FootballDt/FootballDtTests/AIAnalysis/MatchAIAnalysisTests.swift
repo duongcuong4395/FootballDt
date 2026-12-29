@@ -114,6 +114,24 @@ struct AIAnalysisCoordinatorTests {
         #expect(result?.confidence == .high)
     }
     
+    @Test("Prompt không xin gợi ý cá cược, và dặn AI không tự thêm")
+    func noBetting() async throws {
+        let service = FakeAIService()
+        let coordinator = await AIAnalysisCoordinator.fake(service: service)
+        coordinator.startAnalysis(Samples.match(1), matchesByHeadToHead: nil)
+        await waitUntil { service.prompts.count == 1 }
+        
+        let warning = "Không đưa ra gợi ý cá cược, kèo hay tỷ lệ cược."
+        let prompt = try #require(service.prompts.first)
+        #expect(prompt.contains(warning))
+        
+        let rest = prompt.replacingOccurrences(of: warning, with: "").lowercased()
+        for word in ["cược", "kèo", "tài/xỉu", "handicap"] {
+            #expect(!rest.contains(word))
+        }
+        #expect(rest.contains("### 4. ⚠️ rủi ro"))
+    }
+    
     @Test("Đóng bài giữa chừng rồi mở trận khác: bài cũ không lẫn vào bài mới")
     func cancelThenRestart() async {
         let service = FakeAIService()

@@ -429,18 +429,15 @@ class AIAnalysisCoordinator: ObservableObject {
         #### Lý Do:
         [Giải thích chi tiết dựa trên các yếu tố phân tích]
         
-        ### 4. 💡 Gợi Ý Cá Cược
-        - Kèo chính: [Gợi ý]
-        - Kèo phụ: [Gợi ý về tài/xỉu, handicap]
-        - Mức độ rủi ro: [Thấp/Trung Bình/Cao]
-        
-        ### 5. ⚠️ Rủi Ro & Biến Số
+        ### 4. ⚠️ Rủi Ro & Biến Số
         - Các yếu tố bất ngờ có thể xảy ra
         - Kịch bản thay thế
         
         ---
         
-        **Lưu ý:** Hãy trả lời bằng tiếng Việt, sử dụng markdown formatting đẹp mắt với emoji phù hợp.
+        **Lưu ý:**
+        - Hãy trả lời bằng tiếng Việt, sử dụng markdown formatting đẹp mắt với emoji phù hợp.
+        - Không đưa ra gợi ý cá cược, kèo hay tỷ lệ cược.
         """, """
         
         ## 🎯 Analysis Requirements
@@ -469,18 +466,15 @@ class AIAnalysisCoordinator: ObservableObject {
         #### Reason:
         [Detailed explanation based on the analyzed factors]
 
-        ### 4. 💡 Betting Suggestions
-        - Main Bet: [Suggestion]
-        - Side Bets: [Over/Under, Handicap Suggestion]
-        - Risk Level: [Low/Medium/High]
-
-        ### 5. ⚠️ Risks & Variables
+        ### 4. ⚠️ Risks & Variables
         - Potential Unexpected Events
         - Alternative Scenarios
 
         ---
 
-        **Note:** Please answer in Vietnamese, using neat markdown formatting with appropriate emojis.
+        **Note:**
+        - Please answer in Vietnamese, using neat markdown formatting with appropriate emojis.
+        - Do not give betting suggestions, tips or odds.
         """)
         
         // Analysis Request
